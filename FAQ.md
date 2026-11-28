@@ -26,6 +26,9 @@ Sa Claude Code ito ginawa at tinest. Hindi ito gagana sa regular na ChatGPT chat
 **Phone?**
 Hindi. Sa PC tumatakbo ang crew. Pwede mong i-review ang output sa phone kung naka-sync ang folder mo (hal. Google Drive), pero sa PC pa rin ang trabaho.
 
+**Paano kapag nag-error ang setup?**
+Kung Quick start ang ginamit mo, si Claude mismo ang magche-check at mag-aayos (hanggang 3 subok bago ka tanungin). Kapag naputol, i-type: Tuloy mo ang setup. Pagkatapos ng setup, i-type ang crew doctor kapag may sira.
+
 ## Paano siya gumagana
 
 **Tumatakbo ba siya kahit naka-off ang PC?**
