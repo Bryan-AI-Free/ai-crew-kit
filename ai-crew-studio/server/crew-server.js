@@ -93,7 +93,8 @@ function uniquePath(dir, name) {
 function readBody(req, max) {
   return new Promise((ok, bad) => { let s = ''; req.on('data', c => { s += c; if (s.length > max) { bad(new Error('too big')); req.destroy(); } }); req.on('end', () => ok(s)); req.on('error', bad); });
 }
-const ALLOWED_CMD = /^(run all|check inbox|status|daily brief|crew doctor|crew on|(approve|skip|revise|schedule):\s?.{1,400}|(Producer|Strategist|Writer|Editor|Thumbnail|QA|Scheduler|Analyst|Community|Scout):\s?.{1,800})$/is;
+// Crew v2: added brief, weekly review, ideas/script/shot plan/post helper, and the Scriptwriter, Director and Caption Writer roles.
+const ALLOWED_CMD = /^(run all|check inbox|status|brief|daily brief|weekly review|crew doctor|crew on|(approve|skip|revise|schedule|ideas|script|shot plan|post helper|transcript ok|transcript):\s?.{1,400}|(Producer|Strategist|Scriptwriter|Director|Caption Writer|Writer|Editor|Thumbnail|QA|Scheduler|Analyst|Community|Scout):\s?.{1,800})$/is;
 
 function serveStatic(req, res, urlPath) {
   let rel = decodeURIComponent(urlPath.split('?')[0]);
@@ -142,8 +143,24 @@ const server = http.createServer(async (req, res) => {
       const text = String(body.text || '').trim().replace(/[\r\n]+/g, ' ');
       if (!ALLOWED_CMD.test(text)) return send(res, 400, { error: 'Hindi kilalang utos. Gamitin ang crew commands (run all, status, approve: ..., Writer: ...).' });
       if (mode === 'copy') return send(res, 200, { ok: true, mode, copy: text });
+      // Answers typed on the page wait until the crew is idle, so they never land on top of a running job.
+      if (body.ifIdle && (job || queue.length)) return send(res, 409, { busy: true, current: job ? job.prompt : queue[0] });
+      // Same command already running or waiting (double clicks, page reloads): don't queue it twice.
+      if ((job && job.prompt.toLowerCase() === text.toLowerCase()) || queue.some(q => q.toLowerCase() === text.toLowerCase()))
+        return send(res, 200, { ok: true, mode, duplicate: true, queued: text });
       queue.push(text); emit('queued', text); runNext();
       return send(res, 200, { ok: true, mode, queued: text });
+    }
+    if (url.pathname === '/api/open-folder' && req.method === 'POST') {
+      // Opens File Explorer on a file or folder inside ai-crew-studio only (never the server folder).
+      const body = JSON.parse(await readBody(req, 2000) || '{}');
+      const target = path.resolve(STUDIO, String(body.path || '').replace(/^ai-crew-studio[\\/]/, ''));
+      if (!target.startsWith(STUDIO + path.sep) || target.startsWith(path.join(STUDIO, 'server'))) return send(res, 403, { error: 'Sa loob lang ng ai-crew-studio.' });
+      let st; try { st = fs.statSync(target); } catch (e) { return send(res, 404, { error: 'Wala ang file o folder.' }); }
+      if (process.platform !== 'win32') return send(res, 400, { error: 'Windows lang ito.' });
+      const arg = st.isDirectory() ? target : '/select,' + target;
+      try { spawn('explorer.exe', [arg], { detached: true, stdio: 'ignore', windowsHide: false }).unref(); } catch (e) { return send(res, 500, { error: e.message }); }
+      return send(res, 200, { ok: true });
     }
     if (url.pathname === '/api/inbox') {
       const files = fs.readdirSync(INBOX, { withFileTypes: true }).filter(d => d.isFile() && OK_EXT.test(d.name)).map(d => d.name);

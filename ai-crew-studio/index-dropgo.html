@@ -26,6 +26,8 @@ canvas#isl{width:100%;height:100%;display:block;image-rendering:pixelated}
 .node.working{border-color:var(--warn);box-shadow:0 0 0 1px var(--warn),0 0 18px #e9c04633}.node.working .lt{background:var(--warn)}
 .node.needs{border-color:var(--hot);box-shadow:0 0 0 1px var(--hot),0 0 18px #f2620f33}.node.needs .lt{background:var(--hot)}
 .node.done .lt{background:var(--ok)}.node.off{opacity:.45}
+#pipe.compact .node{width:15.5%;min-width:0;min-height:0;padding:5px 6px 18px 30px !important}#pipe.compact .node small{display:none}#pipe.compact .node b{font-size:12px;line-height:1.2}#pipe.compact .node .ic{width:20px;height:20px;left:5px;top:6px}#pipe.compact .node .ct{left:30px;font-size:10.5px}
+.node.pre{background:#1a1838;border-color:#3f3870}
 .node.dropn{border-style:dashed;border-color:#4b7bd1;background:#132341}
 .tag{position:absolute;left:10px;bottom:10px;font-size:12px;color:var(--mute);background:#0b1220cc;border:1px solid var(--line);border-radius:8px;padding:4px 8px}
 .ctl{position:absolute;right:10px;top:10px;display:flex;gap:6px}
@@ -52,13 +54,23 @@ details.sec.hot{border-color:var(--hot)}details.sec.hot>summary{color:#ffb48a}
 .prog i{display:block;height:6px;background:#4b7bd1;border-radius:9px;width:0;margin-top:6px;transition:width .15s}
 .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#f3eee8;color:#111;padding:9px 14px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:60;max-width:90vw;text-align:center}
 .toast.show{opacity:1}
+#ana{position:absolute;inset:0;display:none;overflow:auto;background:#0d1426;padding:16px}
+#ana h3{margin:0 0 4px;font-size:16px}#ana .sub{color:var(--mute);font-size:13px;margin-bottom:12px}
+#ana table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0 14px}#ana th,#ana td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}#ana th{color:var(--mute);font-weight:600}
+#ana td.n,#ana th.n{text-align:right;font-variant-numeric:tabular-nums}#ana .kp{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}#ana .kp div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px;color:var(--mute)}#ana .kp b{display:block;font-size:18px;color:var(--txt)}
+#ana .none{display:grid;place-items:center;height:100%;text-align:center;color:var(--mute);font-size:15px;padding:20px}
+.modal{position:fixed;inset:0;z-index:70;background:#050912cc;display:none;place-items:center;padding:16px}.modal.show{display:grid}
+.mcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;width:min(640px,100%);max-height:86vh;overflow:auto}
+.mcard .x{float:right}.mcard h3{margin:4px 0 8px}.mcard h4{margin:14px 0 4px;font-size:15px}.mcard p,.mcard li{font-size:14px}.mcard ul{padding-left:20px;margin:4px 0}.mcard code{background:#0b1220;padding:1px 5px;border-radius:5px}
+.card .saved{margin-top:6px;word-break:break-all}
+.card a.open{display:inline-block;margin-top:6px;font-size:12.5px;color:#9cc2ff}
 .foot{font-size:12px;color:var(--mute);padding:0 14px 10px}
 @media(max-width:900px){.tag{display:none}main{grid-template-columns:1fr}aside{order:2}.board{max-height:none}}
 @media(prefers-reduced-motion:reduce){.node{transition:none}.toast{transition:none}}
 </style></head><body>
 <header>
  <h1>AI Crew · <b>Drop &amp; Go</b></h1>
- <div class="seg"><button id="vIsl" class="act">Island</button><button id="vPipe">Pipeline</button></div>
+ <div class="seg"><button id="vIsl" class="act">Island</button><button id="vPipe">Pipeline</button><button id="vAna">Analytics</button></div>
  <button class="go" id="runAll">▶ Run all</button>
  <button id="addSample">+ Sample video</button>
  <span class="chip" id="modeChip">PREVIEW · sample data · walang totoong upload</span>
@@ -66,12 +78,15 @@ details.sec.hot{border-color:var(--hot)}details.sec.hot>summary{color:#ffb48a}
  <button id="aff">Affiliate: off</button>
  <button id="snd">Sound: off</button>
  <button id="alr">Alerts</button>
+ <button id="guideBtn">Paano gamitin</button>
+ <button id="faqBtn">FAQ</button>
 </header>
 <main>
  <div class="stagewrap">
   <div class="stage" id="stage">
    <canvas id="isl" width="960" height="540" aria-label="Island studio"></canvas>
    <div id="pipe"><svg id="wires"></svg><div class="ctl"><button id="tidy">Tidy up</button></div></div>
+   <div id="ana"></div>
    <div class="tag" id="tag">I-drag ang video kahit saan sa page · lulutang siya papunta sa Pier</div>
   </div>
   <div class="cmd">
@@ -90,6 +105,9 @@ details.sec.hot{border-color:var(--hot)}details.sec.hot>summary{color:#ffb48a}
 <div id="drop"><div>Ihulog dito 🏝️<small>Lulutang ang video papunta sa Pier, tapos sa inbox</small></div></div>
 <div class="prog" id="prog"><span id="progT">Uploading…</span><i id="progB"></i></div>
 <div class="toast" id="toast"></div>
+<div class="modal" id="modal"><div class="mcard" id="mcard"></div></div>
+<script src="paano-gamitin.js"></script>
+<script src="faq.js"></script>
 <script>
 (function(){
 const $=s=>document.querySelector(s);
@@ -103,21 +121,25 @@ function log(who,msg){const d=document.createElement('div');d.innerHTML=`<span>$
 const SPOTS={
  cmd:{x:480,y:196,n:'Command Hut'}, edit:{x:292,y:246,n:'Edit Bay'}, write:{x:668,y:246,n:"Writers' Hut"},
  cover:{x:214,y:330,n:'Cover Corner'}, qa:{x:420,y:318,n:'Check Desk'}, cal:{x:738,y:330,n:'Calendar Tower'},
- pier:{x:780,y:420,n:'Pier'}
+ pier:{x:780,y:420,n:'Pier'}, shoot:{x:118,y:300,n:'Shoot Spot'}
 };
 const CREW=[
  {id:'producer',name:'Sol',role:'Producer',sp:'chick',col:'#f5c542',home:'cmd'},
  {id:'editor',name:'Pugita',role:'Editor',sp:'octo',col:'#e86a8a',home:'edit'},
  {id:'thumb',name:'Mingming',role:'Thumbnail',sp:'cat',col:'#f2a65a',home:'cover'},
- {id:'writer',name:'Kuwago',role:'Writer',sp:'owl',col:'#8f7ad9',home:'write'},
+ {id:'writer',name:'Kuwago',role:'Caption Writer',sp:'owl',col:'#8f7ad9',home:'write'},
  {id:'strat',name:'Pawi',role:'Strategist',sp:'turtle',col:'#4cc38a',home:'write'},
  {id:'qa',name:'Alimango',role:'QA',sp:'crab',col:'#e5484d',home:'qa'},
  {id:'sched',name:'Pingo',role:'Scheduler',sp:'peng',col:'#5aa9e6',home:'cal'},
- {id:'analyst',name:'Lobo',role:'Analyst',sp:'fox',col:'#ff8a3d',home:'cmd'}
+ {id:'analyst',name:'Lobo',role:'Analyst',sp:'fox',col:'#ff8a3d',home:'cmd'},
+ {id:'script',name:'Tinta',role:'Scriptwriter',sp:'squid',col:'#7fd3e8',home:'write'},
+ {id:'director',name:'Kalaw',role:'Director',sp:'hornbill',col:'#3b3f52',home:'shoot'}
 ];
-const IDLE=[{k:'vb1',x:520,y:404},{k:'vb2',x:600,y:404},{k:'surf',x:140,y:196},{k:'fish',x:888,y:470},{k:'pool',x:330,y:408},{k:'nap',x:398,y:430},{k:'lounge1',x:640,y:440},{k:'lounge2',x:676,y:446}];
+const IDLE=[{k:'vb1',x:520,y:404},{k:'vb2',x:600,y:404},{k:'surf',x:140,y:196},{k:'fish',x:888,y:470},{k:'pool',x:330,y:408},{k:'nap',x:398,y:430},{k:'lounge1',x:640,y:440},{k:'lounge2',x:676,y:446},{k:'shell',x:470,y:470},{k:'kite',x:250,y:470}];
 CREW.forEach((c,i)=>{const s=IDLE[i];c.x=s.x;c.y=s.y;c.tx=s.x;c.ty=s.y;c.idle=s.k;c.state='idle';c.last='Nag-setup ng studio (sample)';});
 const byRole=r=>CREW.find(c=>c.role===r);
+// match a role from crew-data.js to a crew member: exact first, then "Writer" -> Caption Writer
+function findRole(r){r=String(r||'').toLowerCase().trim();return CREW.find(c=>c.role.toLowerCase()===r)||(r==='writer'?byRole('Caption Writer'):null)||CREW.find(c=>r.includes(c.role.toLowerCase()))}
 function goWork(c,spot,state){const s=SPOTS[spot];const same=CREW.filter(o=>o!==c&&o.at===spot).length;c.tx=s.x+(same?24:-6);c.ty=s.y+34;c.at=spot;c.state=state||'working'}
 function goIdle(c,state){const s=IDLE.find(i=>i.k===c.idle);c.tx=s.x;c.ty=s.y;c.at=null;c.state=state||'idle'}
 $('#who').innerHTML=CREW.map(c=>`<option value="${c.id}">${c.role} (${c.name})</option>`).join('');
@@ -129,47 +151,62 @@ function addItem(name,state){const it={id:nid++,name,step:'drop',status:'new',si
 
 /* ---------- pipeline ---------- */
 const NODES=[
+ ['brief','Brief','Producer · umaga','producer',1],['ideas','Ideas','Strategist · 5 ideas','strat',1],['script','Script','Scriptwriter · 30-60s','script',1],['shot','Shot plan','Director · isang phone','director',1],['shoot','You shoot','Ikaw ang magsu-shoot',null,1],
  ['drop','Drop videos here','Pier · inbox',null],['edit','Editor','First edit, captions on','editor'],['thumb','Thumbnail','Picks the cover','thumb'],
- ['write','Writer','SEO captions + keywords','writer'],['aff','Affiliate','TikTok Shop / Shopee link','writer'],['qa','QA','Captions, typos, links','qa'],
- ['needs','Needs you','Approve or skip',null],['sched','Scheduler','Next free slot','sched'],['post','Posting helper','Hand to Claude',null],['prod','Producer','Checks + status','producer']
+ ['write','Caption Writer','Captions + keywords','writer'],['aff','Affiliate','TikTok Shop / Shopee link','writer'],['qa','QA','Captions, typos, links','qa'],
+ ['needs','Needs you','Approve or skip',null],['sched','Scheduler','Next free slot','sched'],['post','You click Schedule','Hand to Claude',null]
 ];
-const LAYOUT={drop:[3,8],edit:[22,8],thumb:[41,8],write:[60,8],aff:[79,8],qa:[79,46],needs:[60,46],sched:[41,46],post:[22,46],prod:[3,46]};
+const LAYOUT={brief:[1,3],ideas:[21,3],script:[41,3],shot:[61,3],shoot:[81,3],
+ drop:[1,40],edit:[21,40],thumb:[41,29],write:[41,52],aff:[61,52],qa:[81,40],
+ needs:[61,76],sched:[41,76],post:[21,76]};
+const EDGES=[['brief','ideas'],['ideas','script'],['script','shot'],['shot','shoot'],['shoot','drop'],
+ ['drop','edit'],['edit','thumb'],['edit','write'],['thumb','qa'],['write','aff'],['aff','qa'],['qa','needs'],['needs','sched'],['sched','post']];
 const pipe=$('#pipe');
-NODES.forEach(([k,t,s,cr])=>{const d=document.createElement('div');d.className='node'+(k==='drop'?' dropn':'');d.id='n_'+k;
+NODES.forEach(([k,t,s,cr,pre])=>{const d=document.createElement('div');d.className='node'+(k==='drop'?' dropn':'')+(pre?' pre':'');d.id='n_'+k;
  d.innerHTML=`<canvas class="ic" width="30" height="30"></canvas><b>${t}</b><small>${s}</small><span class="lt"></span><span class="ct"></span>`;pipe.appendChild(d);
- const cv=d.querySelector('canvas').getContext('2d');const c=cr?CREW.find(x=>x.id===cr):null;if(c){cv.save();cv.translate(15,19);drawCreature(cv,c,0,0,0,true);cv.restore()}else{cv.fillStyle=k==='drop'?'#4b7bd1':k==='needs'?'#F2620F':'#7a8aa8';cv.beginPath();cv.arc(15,15,11,0,7);cv.fill();cv.fillStyle='#fff';cv.font='bold 13px sans-serif';cv.textAlign='center';cv.fillText(k==='drop'?'⬇':k==='needs'?'!':'➤',15,20)}
+ const cv=d.querySelector('canvas').getContext('2d');const c=cr?CREW.find(x=>x.id===cr):null;if(c){cv.save();cv.translate(15,19);drawCreature(cv,c,0,0,0,true);cv.restore()}else{cv.fillStyle=k==='drop'?'#4b7bd1':k==='needs'?'#F2620F':k==='shoot'?'#c98a63':'#7a8aa8';cv.beginPath();cv.arc(15,15,11,0,7);cv.fill();cv.fillStyle='#fff';cv.font='bold 13px sans-serif';cv.textAlign='center';cv.fillText(k==='drop'?'⬇':k==='needs'?'!':k==='shoot'?'●':'➤',15,20)}
  drag(d)});
-function tidy(){NODES.forEach(([k])=>{const n=$('#n_'+k),[x,y]=LAYOUT[k];n.style.left=x+'%';n.style.top=y+'%'});setTimeout(wires,450)}
+function tidy(){pipe.classList.toggle('compact',pipe.clientWidth<820);NODES.forEach(([k])=>{const n=$('#n_'+k),[x,y]=LAYOUT[k];n.style.left=x+'%';n.style.top=y+'%'});setTimeout(wires,450)}
 function drag(el){let sx,sy,ox,oy,mv=false;el.addEventListener('pointerdown',e=>{if(e.button)return;mv=true;el.classList.add('drag');sx=e.clientX;sy=e.clientY;ox=el.offsetLeft;oy=el.offsetTop;el.setPointerCapture(e.pointerId)});
  el.addEventListener('pointermove',e=>{if(!mv)return;el.style.left=(ox+e.clientX-sx)+'px';el.style.top=(oy+e.clientY-sy)+'px';wires()});
  el.addEventListener('pointerup',()=>{mv=false;el.classList.remove('drag')})}
-const ORDER=['drop','edit','thumb','write','aff','qa','needs','sched','post','prod'];
-function anchor(k,side){const n=$('#n_'+k),p=pipe.getBoundingClientRect(),r=n.getBoundingClientRect();return {x:(side==='out'?r.right:r.left)-p.left,y:r.top-p.top+r.height/2}}
-function wires(){const svg=$('#wires');let h='';for(let i=0;i<ORDER.length-1;i++){const a=ORDER[i],b=ORDER[i+1];const A=anchor(a,'out'),B=anchor(b,'in');
-  const back=B.x<A.x;const A2=back?anchor(a,'in'):A,B2=back?anchor(b,'out'):B;const dx=Math.max(50,Math.abs(B2.x-A2.x)/2)*(back?-1:1);
-  const off=(a==='aff'&&!affiliate)||(b==='aff'&&!affiliate);
-  h+=`<path id="w_${a}" d="M${A2.x},${A2.y} C${A2.x+dx},${A2.y} ${B2.x-dx},${B2.y} ${B2.x},${B2.y}" fill="none" stroke="${off?'#26324b':'#3d6b5a'}" stroke-width="2.5" stroke-dasharray="${off?'4 6':'0'}"/>`}
+function anchor(k,side){const n=$('#n_'+k),p=pipe.getBoundingClientRect(),r=n.getBoundingClientRect();
+ if(side==='top')return {x:r.left-p.left+r.width/2,y:r.top-p.top};if(side==='bottom')return {x:r.left-p.left+r.width/2,y:r.bottom-p.top};
+ return {x:(side==='out'?r.right:r.left)-p.left,y:r.top-p.top+r.height/2}}
+function wires(){const svg=$('#wires');let h='';EDGES.forEach(([a,b])=>{let A=anchor(a,'out'),B=anchor(b,'in'),d;
+  if(a==='shoot'){A=anchor(a,'bottom');B=anchor(b,'top');d=`M${A.x},${A.y} C${A.x},${A.y+60} ${B.x},${B.y-60} ${B.x},${B.y}`}
+  else{const back=B.x<A.x;if(back){A=anchor(a,'in');B=anchor(b,'out')}const dx=Math.max(40,Math.abs(B.x-A.x)/2)*(back?-1:1);d=`M${A.x},${A.y} C${A.x+dx},${A.y} ${B.x-dx},${B.y} ${B.x},${B.y}`}
+  const off=(a==='aff'||b==='aff')&&!affiliate;const pre=['brief','ideas','script','shot'].includes(a);
+  h+=`<path id="w_${a}_${b}" d="${d}" fill="none" stroke="${off?'#26324b':pre?'#5a4d8a':'#3d6b5a'}" stroke-width="2.5" stroke-dasharray="${off||a==='shoot'?'4 6':'0'}"/>`});
+ if(!affiliate)h+=(()=>{const A=anchor('write','out'),B=anchor('qa','in');const dx=Math.max(40,(B.x-A.x)/2);return `<path id="w_write_qa" d="M${A.x},${A.y} C${A.x+dx},${A.y} ${B.x-dx},${B.y} ${B.x},${B.y}" fill="none" stroke="#3d6b5a" stroke-width="2.5"/>`})();
  svg.innerHTML=h+'<g id="dots"></g>'}
-let dots=[];function sendDot(from){const p=document.getElementById('w_'+from);if(!p)return;dots.push({p,t:0})}
+let dots=[];function sendDot(from){const outs=EDGES.filter(e=>e[0]===from).map(e=>e[1]);let ids=outs.map(b=>'w_'+from+'_'+b);if(from==='write'&&!affiliate)ids=['w_write_qa'];
+ ids.forEach(id=>{const p=document.getElementById(id);if(p)dots.push({p,t:0})})}
 function dotLoop(){const g=document.getElementById('dots');if(g){g.innerHTML=dots.map(d=>{const L=d.p.getTotalLength(),pt=d.p.getPointAtLength(L*Math.min(1,d.t));return `<circle cx="${pt.x}" cy="${pt.y}" r="6" fill="#7dffb8" opacity=".95"/><circle cx="${pt.x}" cy="${pt.y}" r="12" fill="#7dffb8" opacity=".18"/>`}).join('')}
  dots.forEach(d=>d.t+=RM?1:0.02);dots=dots.filter(d=>d.t<=1.05);requestAnimationFrame(dotLoop)}
+const PRE_WHO={brief:'Producer',ideas:'Strategist',script:'Scriptwriter',shot:'Director'};
 function paintNodes(){const cnt={};items.forEach(i=>{if(i.status!=='done')cnt[i.step]=(cnt[i.step]||0)+1});
- NODES.forEach(([k,,,cr])=>{const n=$('#n_'+k);n.classList.remove('working','needs','done','off');const c=cr&&CREW.find(x=>x.id===cr);
+ const preCnt={script:items.filter(i=>i.status==='needs'&&/script/i.test(i.member)).length,shot:items.filter(i=>i.status==='needs'&&/director/i.test(i.member)).length};
+ NODES.forEach(([k,,,cr,pre])=>{const n=$('#n_'+k);n.classList.remove('working','needs','done','off');const c=cr&&CREW.find(x=>x.id===cr);
+  if(pre){if(c&&(c.state==='working'))n.classList.add('working');else if(preCnt[k])n.classList.add('needs');else if(c&&c.state==='done')n.classList.add('done');
+   n.querySelector('.ct').textContent=k==='script'||k==='shot'?(preCnt[k]||0)+' naghihintay':k==='shoot'?'ikaw':c?c.name:'';return}
   if(k==='aff'&&!affiliate)n.classList.add('off');else if(k==='needs'&&cnt.needs)n.classList.add('needs');else if(c&&c.state==='working'&&curStep===k)n.classList.add('working');else if(cnt[k])n.classList.add('working');else if(c&&c.state==='done')n.classList.add('done');
   n.querySelector('.ct').textContent=(cnt[k]||0)+' video'+((cnt[k]||0)===1?'':'s')})}
 
 /* ---------- board ---------- */
 const open={needs:true,asks:true,work:true,out:false,fin:false};
+let lastBoard='';
 function renderBoard(){
  const needs=items.filter(i=>i.status==='needs'),work=items.filter(i=>i.status==='working'||i.status==='new'),fin=items.filter(i=>i.status==='done');
  const sec=(k,title,arr,html,hot)=>`<details class="sec ${hot&&arr.length?'hot':''}" data-k="${k}" ${open[k]?'open':''}><summary>${title}<span class="n">${arr.length}</span></summary>${arr.length?arr.map(html).join(''):'<div class="empty">Wala pa.</div>'}</details>`;
  const card=(i,extra)=>`<div class="card"><div class="t">${esc(i.name)}</div><div class="m">${esc(i.member)} · ${esc(i.spot)}</div><span class="pill p-size">${i.size}</span>${extra||''}</div>`;
- $('#secs').innerHTML=
-  sec('needs','Needs your answer',needs,i=>card(i,`<span class="pill p-need">NEEDS YOUR ANSWER</span><div class="row"><button data-ap="${i.id}">Approve</button><button data-sk="${i.id}">Skip</button></div>`),true)+
+ const html=
+  sec('needs','Needs your answer',needs,i=>card(i,`<span class="pill p-need">NEEDS YOUR ANSWER</span>${i.note?`<div class="m">${esc(i.note)}</div>`:''}${i.file?`<a class="open" href="${esc(i.file)}" target="_blank" rel="noopener">Buksan ang file</a>`:''}${i.video?`<div class="m saved">Naka-save: ai-crew-studio/${esc(i.video)}</div><div class="row"><button data-watch="${esc(i.video)}">▶ Panoorin</button><button data-folder="${esc(i.video)}">Buksan ang folder</button></div>`:''}${(typeof pending!=='undefined'&&(pending.has('approve: '+i.name)||pending.has('skip: '+i.name)))?'<div class="row"><button disabled>Pinasa na · hinihintay ang crew</button></div>':`<div class="row"><button data-ap="${i.id}">Approve</button><button data-sk="${i.id}">Skip</button></div>`}`),true)+
   sec('asks','Crew asks',asks,(a,ix)=>`<div class="card"><div class="t">${esc(a.q)}</div><div class="m">${esc(a.who)}</div><span class="pill p-wait">WAITING</span><div class="row"><button data-ans="${ix}">Sagutin</button></div></div>`)+
   sec('work','Working now',work,i=>card(i,`<span class="pill ${i.status==='new'?'p-wait':'p-work'}">${i.status==='new'?'WAITING · Run all':'WORKING'}</span>`))+
   sec('out','Latest outputs',outputs.slice().reverse(),o=>`<div class="card"><div class="t">${esc(o.t)}</div><div class="m">${esc(o.who)}</div><span class="pill p-done">OUTPUT</span></div>`)+
   sec('fin','Finished tasks',fin,i=>card(i,`<span class="pill p-done">DONE</span><div class="m">${esc(i.note||'')}</div>${i.hand?`<div class="row"><button data-hand="${i.id}">Hand to Claude</button></div><div class="m">Ikaw ang pipindot ng Schedule. Ang Meta o TikTok mismo ang magpo-post sa oras na 'yan, kahit naka-off na ang PC mo.</div>`:''}`));
+ if(html!==lastBoard){lastBoard=html;$('#secs').innerHTML=html}
  paintNodes();
 }
 $('#secs').addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.k)open[d.dataset.k]=d.open},true);
@@ -190,16 +227,19 @@ async function runAll(){if(MODE!=='demo'){doCmd('run all');return}if(running)ret
  for(const it of q){sendDot('drop');
   await step(it,'edit','Editor','edit',3200,'First edit, captions on','first edit (sample)');
   await step(it,'thumb','Thumbnail','cover',2000,'Pumili ng cover','cover.jpg');
-  await step(it,'write','Writer','write',2600,'Captions para sa FB, TikTok, YouTube','3 captions + keywords');
-  if(affiliate)await step(it,'aff','Writer','write',1500,'Nilagay ang affiliate link mo','1 link');
+  await step(it,'write','Caption Writer','write',2600,'Captions para sa FB, TikTok, YouTube','3 captions + keywords');
+  if(affiliate)await step(it,'aff','Caption Writer','write',1500,'Nilagay ang affiliate link mo','1 link');
   await step(it,'qa','QA','qa',2000,'Check: captions hindi tumatakip sa mukha, http:// links, walang typo','QA passed');
   it.step='needs';it.status='needs';it.member='QA';it.spot='Check Desk';curStep=null;goWork(byRole('Producer'),'cmd','needs');renderBoard();log('Producer','Ready na para sa approval mo: '+it.name);notify('Kailangan ka: '+it.name);
  }
  running=false;$('#runAll').textContent='▶ Run all';$('#runAll').disabled=false;setTimeout(()=>{const p=byRole('Producer');if(p.state==='needs')goIdle(p,'done')},2500)}
 $('#runAll').onclick=runAll;
 $('#secs').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.watch){window.open(b.dataset.watch.split('/').map(encodeURIComponent).join('/'),'_blank','noopener');return}
+ if(b.dataset.folder){if(MODE!=='live'){copyText('ai-crew-studio/'+b.dataset.folder,'Na-copy ang lokasyon. Buksan ang START-CREW para gumana ang button na ito.');return}
+  try{const r=await fetch('/api/open-folder',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path:b.dataset.folder})});const j=await r.json();toast(r.ok?'Binuksan ang folder sa File Explorer':(j.error||'Hindi mabuksan ang folder'))}catch(x){toast('Hindi maabot ang START-CREW.')}return}
  if(b.dataset.hand){const it=items.find(i=>i.id==b.dataset.hand);try{const r=await fetch(it.hand.replace(/\\/g,'/'),{cache:'no-store'});if(!r.ok)throw 0;copyText(await r.text(),'I-paste sa Claude chat na may Claude in Chrome. Hihinto siya bago ang Schedule.')}catch(x){toast('Wala pang HAND-TO-CLAUDE.txt sa post pack na ito.')}return}
- if(MODE!=='demo'){const it=items.find(i=>i.id==(b.dataset.ap||b.dataset.sk));if(b.dataset.ap&&it)doCmd('approve: '+it.name);if(b.dataset.sk&&it)doCmd('skip: '+it.name);if(b.dataset.ans){const a=asks[+b.dataset.ans];const c=CREW.find(x=>a&&String(a.who).toLowerCase().includes(x.role.toLowerCase()));if(c)$('#who').value=c.id;$('#cmdTxt').focus();toast('I-type ang sagot mo, tapos Send.')}return}
+ if(MODE!=='demo'){const it=items.find(i=>i.id==(b.dataset.ap||b.dataset.sk));if(it&&(pending.has('approve: '+it.name)||pending.has('skip: '+it.name))){toast('Napasa na ang sagot mo dito. Hintayin ang crew.');return}if(b.dataset.ap&&it)doCmd('approve: '+it.name);if(b.dataset.sk&&it)doCmd('skip: '+it.name);if(b.dataset.ans){const a=asks[+b.dataset.ans];const c=CREW.find(x=>a&&String(a.who).toLowerCase().includes(x.role.toLowerCase()));if(c)$('#who').value=c.id;$('#cmdTxt').focus();toast('I-type ang sagot mo, tapos Send.')}return}
  if(b.dataset.ap){const it=items.find(i=>i.id==b.dataset.ap);it.status='working';renderBoard();log('You','approve: '+it.name);
   const c=byRole('Scheduler');it.step='sched';it.member='Scheduler';it.spot='Calendar Tower';goWork(c,'cal');renderBoard();await wait(2200);sendDot('sched');
   it.step='post';it.status='done';it.member='Posting helper';it.spot='ready folder';it.note='Naka-slot: Sab 12:00 PM · Hand to Claude, ikaw ang pipindot ng Schedule';goIdle(c,'done');outputs.push({t:it.name+': post pack sa ready',who:'Scheduler'});log('Scheduler','Post pack ready · '+it.name+' · ikaw ang pipindot ng Schedule');renderBoard()}
@@ -209,9 +249,9 @@ $('#secs').addEventListener('click',async e=>{const b=e.target.closest('button')
 
 /* ---------- command box ---------- */
 $('#send').onclick=async()=>{const txt=$('#cmdTxt').value.trim();const c=CREW.find(x=>x.id===$('#who').value);if(!txt){toast('I-type muna ang utos mo.');return}
- if(MODE!=='demo'){$('#cmdTxt').value='';doCmd(c.role+': '+txt);return}
+ if(MODE!=='demo'){const ok=await doCmd(c.role+': '+txt,{ifIdle:true});if(ok)$('#cmdTxt').value='';return}
  $('#cmdTxt').value='';log('You',c.role+': '+txt);goWork(c,c.home);c.last=txt;renderBoard();await wait(2500);
- const reply={Strategist:'5 angle na may hook (sample)',Writer:'Script + 3 captions (sample)',Producer:'Daily brief (sample)',Editor:'Notes para sa edit (sample)',Analyst:'3 next steps (sample)',Scheduler:'Schedule updated (sample)',QA:'Check done (sample)',Thumbnail:'3 cover options (sample)'}[c.role];
+ const reply={Strategist:'5 angle na may hook (sample)','Caption Writer':'3 captions (sample)',Scriptwriter:'Script na 30-60s (sample)',Director:'Shot plan para sa phone (sample)',Producer:'Daily brief (sample)',Editor:'Notes para sa edit (sample)',Analyst:'3 next steps (sample)',Scheduler:'Schedule updated (sample)',QA:'Check done (sample)',Thumbnail:'3 cover options (sample)'}[c.role];
  outputs.push({t:reply+': '+txt.slice(0,40),who:c.role});log(c.role,reply+'. Sa totoong setup, si Claude ang gagawa nito.');goIdle(c,'done');renderBoard()};
 $('#cmdTxt').addEventListener('keydown',e=>{if(e.key==='Enter')$('#send').click()});
 $('#status').onclick=()=>{if(MODE!=='demo'){doCmd('status');return}const n=items.filter(i=>i.status==='needs').length,w=items.filter(i=>i.status==='working'||i.status==='new').length,d=items.filter(i=>i.status==='done').length;
@@ -237,12 +277,14 @@ function drawCreature(g,c,X,Y,t,icon){const k=c.sp,col=c.col,b=icon?0:Math.sin(t
  if(k==='octo'){g.fillStyle=dark;for(let i=-2;i<=2;i++){g.fillRect(i*4-1,4,3,6+((i+Math.round(t/6))%2+2)%2)}}
  if(k==='crab'){g.fillStyle=dark;g.fillRect(-14,-4,5,4);g.fillRect(9,-4,5,4);g.fillRect(-12,-8,3,5);g.fillRect(9,-8,3,5)}
  if(k==='fox'){g.fillStyle=col;g.beginPath();g.moveTo(9,4);g.lineTo(17,-2);g.lineTo(14,8);g.fill();g.fillStyle='#fff';g.fillRect(14,-2,3,3)}
+ if(k==='squid'){g.fillStyle=dark;for(let i=-2;i<=2;i++){g.fillRect(i*4-1,5,2,7+((i+Math.round(t/5))%2+2)%2)}g.fillStyle=col;g.beginPath();g.moveTo(-8,-4);g.lineTo(0,-17);g.lineTo(8,-4);g.fill()}
  if(k==='turtle'){g.fillStyle='#2f7d55';g.beginPath();g.ellipse(0,1,12,9,0,0,7);g.fill();g.fillStyle='#3fa06c';g.fillRect(-5,-3,4,4);g.fillRect(2,-1,4,4)}
  g.fillStyle=col;g.beginPath();g.ellipse(0,0,10,9,0,0,7);g.fill();
  g.fillStyle=light;g.beginPath();g.ellipse(0,3,6,5,0,0,7);g.fill();
  if(k==='cat'||k==='fox'){g.fillStyle=col;g.beginPath();g.moveTo(-9,-4);g.lineTo(-6,-13);g.lineTo(-2,-7);g.fill();g.beginPath();g.moveTo(9,-4);g.lineTo(6,-13);g.lineTo(2,-7);g.fill()}
  if(k==='owl'){g.fillStyle=dark;g.beginPath();g.moveTo(-8,-6);g.lineTo(-5,-12);g.lineTo(-2,-7);g.fill();g.beginPath();g.moveTo(8,-6);g.lineTo(5,-12);g.lineTo(2,-7);g.fill();g.strokeStyle='#222';g.lineWidth=1;g.strokeRect(-7,-5,5,4);g.strokeRect(2,-5,5,4)}
  if(k==='peng'){g.fillStyle='#1d2b44';g.beginPath();g.ellipse(0,-1,10,9,0,Math.PI,0);g.fill()}
+ if(k==='hornbill'){g.fillStyle='#f4c430';g.beginPath();g.moveTo(6,-2);g.lineTo(17,2);g.lineTo(6,4);g.fill();g.fillStyle='#e8732a';g.fillRect(5,-7,9,4);g.fillStyle='#fff';g.fillRect(-6,4,12,3)}
  if(k==='chick'){g.fillStyle='#ffdf6b';g.fillRect(-1,-13,2,5);g.fillRect(-3,-12,2,3)}
  g.fillStyle='#111';g.fillRect(-5,-3,2,3);g.fillRect(3,-3,2,3);
  if(k==='chick'||k==='owl'||k==='peng'){g.fillStyle='#f39a2b';g.beginPath();g.moveTo(-2,1);g.lineTo(2,1);g.lineTo(0,4);g.fill()}
@@ -281,6 +323,8 @@ function draw(){T++;const night=sky()==='night';
  hut(SPOTS.cover.x,SPOTS.cover.y,70,'#ffe0c2','#d47a2a','Cover Corner',1);
  hut(SPOTS.qa.x,SPOTS.qa.y,70,'#ffd0d0','#b83a3a','Check Desk',1);
  hut(SPOTS.cal.x,SPOTS.cal.y,70,'#cfe4ff','#2f6fb0','Calendar Tower',1);
+ {const X=SPOTS.shoot.x,Y=SPOTS.shoot.y;x.strokeStyle='#cfcfcf';x.lineWidth=2;x.beginPath();x.moveTo(X,Y-22);x.lineTo(X-8,Y+4);x.moveTo(X,Y-22);x.lineTo(X+8,Y+4);x.stroke();x.fillStyle='#111';x.fillRect(X-4,Y-34,8,13);x.fillStyle='#4bd';x.fillRect(X-2,Y-31,4,3);x.strokeStyle='#fff4c8';x.lineWidth=3;x.beginPath();x.arc(X+28,Y-28,10,0,7);x.stroke();x.fillStyle='#888';x.fillRect(X+27,Y-18,2,22);
+  x.font='bold 11px system-ui';const tw=x.measureText('Shoot Spot').width+12;x.fillStyle='#fff6e0';x.fillRect(X-tw/2,Y-58,tw,16);x.strokeStyle='#8a6a3a';x.lineWidth=1;x.strokeRect(X-tw/2,Y-58,tw,16);x.fillStyle='#4a3216';x.textAlign='center';x.fillText('Shoot Spot',X,Y-46)}
  x.font='bold 11px system-ui';x.fillStyle='#fff6e0';x.fillRect(756,396,40,16);x.fillStyle='#4a3216';x.textAlign='center';x.fillText('Pier',776,408);
  // bottles
  bottles.forEach(b=>{b.t+=RM?1:0.008;const p=Math.min(1,b.t),X=960-(960-790)*p+Math.sin(T/10)*3,Y=470-40*p+Math.sin(T/8)*3;x.save();x.translate(X,Y);x.rotate(-.5);x.fillStyle='rgba(190,240,220,.9)';x.fillRect(-9,-4,18,8);x.fillStyle='#8a5a2b';x.fillRect(9,-2,4,4);x.fillStyle='#fff';x.fillRect(-5,-2,8,4);x.restore()});
@@ -295,6 +339,8 @@ function draw(){T++;const night=sky()==='night';
   if(home&&c.idle==='surf'){Y+=Math.sin(T/14)*4;X+=Math.sin(T/30)*20;x.fillStyle='#ffd166';x.beginPath();x.ellipse(X,Y+10,18,4,0,0,7);x.fill();if(T%600===0){surfN++}}
   if(home&&c.idle==='pool'){x.fillStyle='#ff6b9a';x.beginPath();x.arc(X,Y+4,11,0,7);x.fill();x.fillStyle='#4fc3f7';x.beginPath();x.arc(X,Y+4,6,0,7);x.fill();Y+=Math.sin(T/20)*2}
   if(home&&c.idle==='fish'){x.strokeStyle='#ddd';x.lineWidth=1;x.beginPath();x.moveTo(X+8,Y-10);x.lineTo(X+30,Y-24);x.lineTo(X+40,Y+20);x.stroke();x.fillStyle='#e5484d';x.beginPath();x.arc(X+40,Y+20+Math.sin(T/10)*2,3,0,7);x.fill();if(T%480===240){fishN++}}
+  if(home&&c.idle==='kite'){const kx=X+30+Math.sin(T/40)*10,ky=Y-70+Math.sin(T/25)*6;x.strokeStyle='#eee';x.lineWidth=1;x.beginPath();x.moveTo(X+6,Y-4);x.lineTo(kx,ky);x.stroke();x.fillStyle='#ff6b6b';x.beginPath();x.moveTo(kx,ky-8);x.lineTo(kx+7,ky);x.lineTo(kx,ky+8);x.lineTo(kx-7,ky);x.fill()}
+  if(home&&c.idle==='shell'){x.fillStyle='#ffd7e0';x.beginPath();x.arc(X+14,Y+8,3,0,7);x.fill();x.beginPath();x.arc(X-14,Y+10,2.5,0,7);x.fill()}
   if(home&&(c.idle==='vb1'||c.idle==='vb2'))Y-=Math.abs(Math.sin(T/12+(c.idle==='vb2'?1.5:0)))*6;
   x.fillStyle='rgba(0,0,0,.25)';x.beginPath();x.ellipse(c.x,c.y+11,10,3,0,0,7);x.fill();
   drawCreature(x,c,X,Y,T);bubble(X,Y,c);
@@ -304,45 +350,75 @@ function draw(){T++;const night=sky()==='night';
 cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect(),X=(e.clientX-r.left)*960/r.width,Y=(e.clientY-r.top)*540/r.height;const c=CREW.find(c=>Math.hypot(c.x-X,c.y-Y)<16);if(c)toast(`${c.name} (${c.role}): "${c.last}"`)});
 
 /* ---------- views ---------- */
-function view(p){$('#pipe').style.display=p?'block':'none';$('#vIsl').classList.toggle('act',!p);$('#vPipe').classList.toggle('act',p);$('#tag').textContent=p?'Drag para ilipat ang nodes · Tidy up para ayusin':'I-drag ang video kahit saan sa page · lulutang siya papunta sa Pier';if(p){tidy();wires()}}
-$('#vIsl').onclick=()=>view(false);$('#vPipe').onclick=()=>view(true);$('#tidy').onclick=tidy;
+function view(m){const p=m==='pipe',a=m==='ana';$('#pipe').style.display=p?'block':'none';$('#ana').style.display=a?'block':'none';$('#vIsl').classList.toggle('act',!p&&!a);$('#vPipe').classList.toggle('act',p);$('#vAna').classList.toggle('act',a);$('#tag').style.display=a?'none':'';$('#tag').textContent=p?'Drag para ilipat ang nodes · Tidy up para ayusin':'I-drag ang video kahit saan sa page · lulutang siya papunta sa Pier';if(p){tidy();wires()}if(a)loadAna().then(renderAna)}
+$('#vIsl').onclick=()=>view('isl');$('#vPipe').onclick=()=>view('pipe');$('#vAna').onclick=()=>view('ana');$('#tidy').onclick=tidy;
 addEventListener('resize',()=>{if($('#pipe').style.display==='block')wires()});
+
+/* ---------- analytics tab ---------- */
+function loadAna(){return new Promise(ok=>{const s=document.createElement('script');s.src='analytics/summary.js?t='+Date.now();s.onload=()=>{s.remove();ok()};s.onerror=()=>{s.remove();ok()};document.head.appendChild(s)})}
+function renderAna(){const A=window.ANALYTICS,el=$('#ana');
+ if(!A||!(A.posts||[]).length){el.innerHTML='<div class="none">Ilagay ang screenshot ng insights mo sa analytics folder, tapos i-type: weekly review</div>';return}
+ const P=A.posts.slice().sort((a,b)=>(+b.views||0)-(+a.views||0)),num=v=>v==null||v===''?'—':esc(typeof v==='number'?v.toLocaleString():v);
+ const fpk=p=>p.fpk!=null?p.fpk:(+p.views&&p.follows!=null?Math.round(p.follows/p.views*10000)/10:null);
+ el.innerHTML=`<h3>Analytics · ${esc(A.week||'')}</h3><div class="sub">Galing sa analytics folder. Walang inimbentong numero.</div>
+ <div class="kp"><div>Best format<b>${esc(A.best&&A.best.format||'—')}</b></div><div>Best type<b>${esc(A.best&&A.best.type||'—')}</b></div><div>Posts<b>${P.length}</b></div></div>
+ <table><thead><tr><th>Top posts</th><th>Platform</th><th>Format</th><th class="n">Views</th><th class="n">Follows</th><th class="n">Follows / 1,000 views</th></tr></thead><tbody>
+ ${P.slice(0,10).map(p=>`<tr><td>${esc(p.title)}</td><td>${esc(p.platform||'')}</td><td>${esc(p.format||'')}</td><td class="n">${num(p.views)}</td><td class="n">${num(p.follows)}</td><td class="n">${num(fpk(p))}</td></tr>`).join('')}</tbody></table>
+ <h3>3 lessons</h3><ul>${(A.lessons||[]).slice(0,3).map(l=>`<li>${esc(l)}</li>`).join('')}</ul>${(A.actions||[]).length?`<h3>Next week</h3><ul>${A.actions.slice(0,3).map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`:''}`}
+setInterval(async()=>{if($('#ana').style.display==='block'){await loadAna();renderAna()}},3000);
+
+/* ---------- guide + faq ---------- */
+function md(t){return esc(t).replace(/^### (.*)$/gm,'<h4>$1</h4>').replace(/^## (.*)$/gm,'<h4>$1</h4>').replace(/^# (.*)$/gm,'<h3>$1</h3>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>').replace(/(^[-*] .*(\n|$))+/gm,m=>'<ul>'+m.trim().split('\n').map(l=>'<li>'+l.slice(2)+'</li>').join('')+'</ul>').replace(/\n{2,}/g,'<br><br>')}
+function modal(h){$('#mcard').innerHTML='<button class="x" id="mx">Isara</button>'+h;$('#modal').classList.add('show');$('#mx').onclick=()=>$('#modal').classList.remove('show')}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')$('#modal').classList.remove('show')});addEventListener('keydown',e=>{if(e.key==='Escape')$('#modal').classList.remove('show')});
+$('#guideBtn').onclick=()=>modal(window.PAANO?md(window.PAANO):'<p>Buksan ang PAANO-GAMITIN.md sa ai-crew-studio folder.</p>');
+$('#faqBtn').onclick=()=>modal(window.FAQ?md(window.FAQ):'<p>Walang FAQ pa.</p>');
 
 /* ---------- LIVE / READ-ONLY ---------- */
 function copyText(t,msg){const done=()=>toast(msg||('Na-copy: '+t+' · i-paste sa Claude Code'));try{navigator.clipboard.writeText(t).then(done,()=>fb())}catch(e){fb()}
  function fb(){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');done()}catch(e){toast('I-type sa Claude Code: '+t)}a.remove()}}
-async function doCmd(text){if(MODE!=='live'){copyText(text);return}
- try{const r=await fetch('/api/cmd',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})});const j=await r.json();
-  if(!r.ok){toast(j.error||'May error');return}if(j.mode==='copy'){copyText(j.copy);return}toast('Pinasa sa crew: '+text)}catch(e){toast('Hindi maabot ang START-CREW. Bukas pa ba ang itim na window?')}}
+var pending=new Set();var crewBusy=false;
+async function doCmd(text,opt){opt=opt||{};if(MODE!=='live'){copyText(text);return true}
+ if(pending.has(text)){toast('Nakapila na ito, hintayin lang: '+text);return false}
+ if(opt.ifIdle&&crewBusy){toast('May ginagawa pa ang crew'+(crewBusy===true?'':': '+crewBusy)+'. Hintayin munang matapos bago sumagot.');return false}
+ pending.add(text);renderBoard();
+ try{const r=await fetch('/api/cmd',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,ifIdle:!!opt.ifIdle})});const j=await r.json();
+  if(r.status===409){pending.delete(text);renderBoard();toast('May ginagawa pa ang crew: '+(j.current||'')+'. Hintayin munang matapos bago sumagot.');return false}
+  if(!r.ok){pending.delete(text);renderBoard();toast(j.error||'May error');return false}if(j.mode==='copy'){pending.delete(text);renderBoard();copyText(j.copy);return true}toast(j.duplicate?'Nakapila na ito: '+text:'Pinasa sa crew: '+text);return true}catch(e){pending.delete(text);renderBoard();toast('Hindi maabot ang START-CREW. Bukas pa ba ang itim na window?');return false}}
 function upload(file){const p=$('#prog'),b=$('#progB');p.style.display='block';$('#progT').textContent='Uploading '+file.name;b.style.width='0';
  const xhr=new XMLHttpRequest();xhr.open('POST','/api/upload?name='+encodeURIComponent(file.name));
  xhr.upload.onprogress=e=>{if(e.lengthComputable)b.style.width=(e.loaded/e.total*100)+'%'};
- xhr.onload=()=>{p.style.display='none';let j={};try{j=JSON.parse(xhr.responseText)}catch(e){}if(xhr.status===200){bottles.push({name:j.saved,t:0});toast('Nasa inbox na: '+j.saved+'. Pindutin ang Run all.')}else toast(j.error||'Hindi na-upload')};
+ xhr.onload=()=>{p.style.display='none';let j={};try{j=JSON.parse(xhr.responseText)}catch(e){}if(xhr.status===200){bottles.push({name:j.saved,t:0});loadInbox().then(applyData);toast('Nasa inbox na: '+j.saved+'. Pindutin ang Run all.')}else toast(j.error||'Hindi na-upload')};
  xhr.onerror=()=>{p.style.display='none';toast('Hindi na-upload. Bukas pa ba ang START-CREW?')};xhr.send(file)}
 const STEP={inbox:'drop',new:'drop',editing:'edit',edit:'edit',editor:'edit',cover:'thumb',thumbnail:'thumb',caption:'write',captions:'write',writer:'write',affiliate:'aff',qa:'qa',check:'qa','needs you':'needs',needs:'needs',waiting:'needs',scheduled:'sched',schedule:'sched',ready:'post',posted:'post',done:'post'};
-const WHO={drop:['Pier','Pier'],edit:['Editor','Edit Bay'],thumb:['Thumbnail','Cover Corner'],write:['Writer',"Writers' Hut"],aff:['Writer',"Writers' Hut"],qa:['QA','Check Desk'],needs:['You','Needs you'],sched:['Scheduler','Calendar Tower'],post:['Posting helper','ready folder']};
+const WHO={drop:['Pier','Pier'],edit:['Editor','Edit Bay'],thumb:['Thumbnail','Cover Corner'],write:['Caption Writer',"Writers' Hut"],aff:['Caption Writer',"Writers' Hut"],qa:['QA','Check Desk'],needs:['You','Needs you'],sched:['Scheduler','Calendar Tower'],post:['Posting helper','ready folder']};
 const seen=new Set();let firstLoad=true,lastNeeds=0;
 function loadData(){return new Promise(ok=>{const s=document.createElement('script');s.src='crew-data.js?t='+Date.now();s.onload=()=>{s.remove();ok()};s.onerror=()=>{s.remove();ok()};document.head.appendChild(s)})}
 function txt(v){return v==null?'':String(v)}
+let inboxFiles=[];async function loadInbox(){if(MODE!=='live')return;try{const j=await (await fetch('/api/inbox',{cache:'no-store'})).json();inboxFiles=j.files||[]}catch(e){}}
 function applyData(){const D=window.CREW||{};
- (D.crew||[]).forEach(dc=>{const role=txt(dc.role||dc.job).toLowerCase();const c=CREW.find(x=>role.includes(x.role.toLowerCase()));if(!c)return;
+ (D.crew||[]).forEach(dc=>{const c=findRole(dc.role||dc.job);if(!c)return;
   if(dc.name)c.name=txt(dc.name).split(/ [-–(]/)[0].trim().slice(0,14)||c.name;c.last=txt(dc.last||dc.lastJob||dc.last_job||c.last);
   const st=txt(dc.status||'idle').toLowerCase();if(st!==c.raw){c.raw=st;if(st==='working'||st==='needs'||st==='error')goWork(c,c.home,st);else goIdle(c,st==='done'?'done':'idle')}});
  affiliate=!!D.affiliate;$('#aff').textContent='Affiliate: '+(affiliate?'on':'off');
  items=(D.pipeline||[]).map((p,i)=>{const step=STEP[txt(p.step).toLowerCase()]||'drop';const st=step==='needs'?'needs':(step==='sched'||step==='post')?'done':step==='drop'?'new':'working';
-  return {id:'p'+i,name:txt(p.title||p.name||p.file||'video'),step,status:st,size:txt(p.size||'MEDIUM').toUpperCase(),member:txt(p.member||WHO[step][0]),spot:WHO[step][1],note:txt(p.when||p.note),hand:txt(p.hand)}});
- (D.needs||[]).forEach((n,i)=>{const t=txt(n.title||n.name||'item');if(!items.some(x=>x.name===t&&x.status==='needs'))items.push({id:'n'+i,name:t,step:'needs',status:'needs',size:txt(n.size||'LIGHT').toUpperCase(),member:txt(n.who||'Writer'),spot:'Needs you',note:txt(n.caption)})});
+  return {id:'p'+i,name:txt(p.title||p.name||p.file||'video'),step,status:st,size:txt(p.size||'MEDIUM').toUpperCase(),member:txt(p.member||WHO[step][0]),spot:WHO[step][1],note:txt(p.when||p.note),hand:txt(p.hand),file:txt(p.file),video:txt(p.video).replace(/\\/g,'/').replace(/^ai-crew-studio\//,'')}});
+ (D.needs||[]).forEach((n,i)=>{const t=txt(n.title||n.name||'item');const ex=items.find(x=>x.name===t&&x.status==='needs');if(ex){const v=txt(n.video).replace(/\\/g,'/').replace(/^ai-crew-studio\//,'');if(v)ex.video=v;if(!ex.note&&n.caption)ex.note=txt(n.caption);if(n.file&&!/\.(mp4|mov|m4v|webm)$/i.test(n.file))ex.file=txt(n.file);return}items.push({id:'n'+i,name:t,step:'needs',status:'needs',size:txt(n.size||'LIGHT').toUpperCase(),member:txt(n.who||'Caption Writer'),spot:'Needs you',note:txt(n.caption),file:txt(n.file),video:txt(n.video).replace(/\\/g,'/').replace(/^ai-crew-studio\//,'')})});
+ const norm=f=>String(f||'').toLowerCase().replace(/\.[a-z0-9]{2,4}$/,'').replace(/[_\-\s]*(\d{3,4}p|4k|final|draft)$/,'').replace(/[^a-z0-9]+/g,'');
+ const ids=f=>(String(f||'').toLowerCase().match(/[a-z0-9]*\d[a-z0-9]*/g)||[]).filter(t=>t.length>=6&&!/^\d{3,4}p$/.test(t));
+ const same=(f,x)=>{if(x.file&&(x.file===f||x.file.split(/[\\/]/).pop()===f))return true;const a=norm(f),b=norm(x.name);if(a&&b&&(a===b||a.includes(b)||b.includes(a)))return true;const A=ids(f),B=ids(x.name);return A.some(t=>B.includes(t))};
+ inboxFiles.forEach((f,i)=>{if(!items.some(x=>same(f,x)))items.push({id:'i'+i,name:f,step:'drop',status:'new',size:/\.(mp4|mov|m4v|webm)$/i.test(f)?'MEDIUM':'LIGHT',member:'Pier',spot:'inbox'})});
  asks=(D.asks||[]).map(a=>({q:txt(a.q||a.question||a),who:txt(a.who||'Crew')}));
  const L=(D.log||[]);outputs=L.slice(-8).map(l=>({t:txt(l.what||l.text||l.msg||l),who:txt(l.who)}));
  (firstLoad?L.slice(-10):L).forEach(l=>{const k=txt(l.time)+txt(l.who)+txt(l.what||l.text||l.msg||l);if(!seen.has(k)){seen.add(k);log(txt(l.who||'Crew'),txt(l.what||l.text||l.msg||l))}});
  const n=items.filter(i=>i.status==='needs').length;if(!firstLoad&&n>lastNeeds)notify('May naghihintay sa approval mo');lastNeeds=n;firstLoad=false;renderBoard()}
 function onEvent(m){const t=m.text||'';
- if(m.type==='drop')log('Pier',t);else if(m.type==='queued')log('You',t);else if(m.type==='start'){log('Claude','Sinimulan: '+t);$('#runAll').textContent='Working…'}
+ if(m.type==='drop')log('Pier',t);else if(m.type==='queued')log('You',t);else if(m.type==='start'){crewBusy=t||true;log('Claude','Sinimulan: '+t);$('#runAll').textContent='Working…'}
  else if(m.type==='out')log('Claude',t.length>220?t.slice(0,220)+'…':t);else if(m.type==='warn')log('Claude',t.slice(0,200));
- else if(m.type==='done'){log('Claude','Tapos: '+t);$('#runAll').textContent='▶ Run all'}
- else if(m.type==='error'){log('Error',t);toast(t.slice(0,140));$('#runAll').textContent='▶ Run all'}
- else if(m.type==='copy'){log('Server',t);toast('Hindi kaya sa background dito. Pindutin ulit ang utos para ma-copy, tapos i-paste sa Claude Code.');$('#runAll').textContent='▶ Run all'}}
-function demoStart(){addItem('sample-hook-test.mp4',{step:'needs',status:'needs',member:'QA',spot:'Check Desk',size:'LIGHT'});outputs.push({t:'sample-hook-test: first edit + cover + 3 captions',who:'Writer'});log('Producer','Studio bukas (preview). May 1 sample sa Needs you.');renderBoard()}
+ else if(m.type==='done'){crewBusy=false;pending.delete(t);renderBoard();log('Claude','Tapos: '+t);$('#runAll').textContent='▶ Run all'}
+ else if(m.type==='error'){crewBusy=false;pending.clear();renderBoard();log('Error',t);toast(t.slice(0,140));$('#runAll').textContent='▶ Run all'}
+ else if(m.type==='copy'){crewBusy=false;pending.clear();renderBoard();log('Server',t);toast('Hindi kaya sa background dito. Pindutin ulit ang utos para ma-copy, tapos i-paste sa Claude Code.');$('#runAll').textContent='▶ Run all'}}
+function demoStart(){addItem('sample-hook-test.mp4',{step:'needs',status:'needs',member:'QA',spot:'Check Desk',size:'LIGHT'});outputs.push({t:'sample-hook-test: first edit + cover + 3 captions',who:'Caption Writer'});log('Producer','Studio bukas (preview). May 1 sample sa Needs you.');renderBoard()}
 async function boot(){
  if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){try{const j=await (await fetch('/api/ping',{cache:'no-store'})).json();if(j.live)MODE='live'}catch(e){}}
  if(location.protocol!=='https:'||MODE==='live')await loadData();
@@ -352,8 +428,8 @@ async function boot(){
  $('#modeChip').textContent=MODE==='live'?'LIVE · nasa PC mo · walang kusang nagpo-post':'READ-ONLY · buksan ang START-CREW para sa drag at Run all';
  $('#cmdLbl').textContent=MODE==='live'?'Utos sa crew (si Claude sa PC mo ang gagawa)':'Utos sa crew (ico-copy ko, i-paste mo sa Claude Code)';
  $('#foot').textContent=MODE==='live'?'Gumagana lang habang bukas ang START-CREW window at ang PC. Ikaw pa rin ang mag-a-approve at pipindot ng Schedule. Nothing posts by itself.':'Updates when Claude works. Nothing posts by itself.';
- applyData();setInterval(async()=>{await loadData();applyData()},3000);
- if(MODE==='live'){const es=new EventSource('/api/events');es.onmessage=e=>{try{onEvent(JSON.parse(e.data))}catch(x){}}}
+ await loadInbox();applyData();setInterval(async()=>{await loadData();await loadInbox();applyData()},3000);
+ if(MODE==='live'){try{const pj=await (await fetch('/api/ping',{cache:'no-store'})).json();crewBusy=pj.running?(pj.current||true):false}catch(e){}const es=new EventSource('/api/events');es.onmessage=e=>{try{onEvent(JSON.parse(e.data))}catch(x){}}}
 }
 draw();dotLoop();boot();
 })();

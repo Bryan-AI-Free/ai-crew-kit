@@ -9,7 +9,7 @@ Isang Claude (sa Claude Code) na may 10 trabaho: Producer, Strategist, Scriptwri
 Windows 10 o 11, paid Claude plan (kasama ang Claude Code), Claude desktop app at internet.
 
 **Gaano katagal ang setup?**
-Sa bagong laptop, mga 24 minutes ang Step 1 (kasama na ang pag-install ng editor). Isang beses lang.
+Mga 30-60 minutes, depende sa bilis ng internet mo (may mga 1-2 GB na ida-download: editor, tools at Whisper model). Isang beses lang. Kapag naputol ang net, sabihin lang kay Claude Code: `Tuloy mo ang setup.`
 
 **Libre ba talaga?**
 Oo, libre ang prompt, ang kit at ang editor. Ang babayaran mo lang ay ang sarili mong Claude plan.
@@ -52,14 +52,32 @@ Hindi. Walang password o API key na hinihingi.
 5. `analytics\` - screenshot o export ng insights mo kada linggo, tapos `weekly review`.
    Ang pinakamahalagang numero: follows kada 1,000 views.
 
-## Araw-araw
+## Paano gamitin pagkatapos ng setup
 
-- Umaga: `brief` -> ideas -> `script: #2` -> `shot plan: #2`
-- Mag-shoot ka.
-- I-drag ang video (o ilagay sa inbox) -> `run all`
-- Check Needs you -> `revise:` kung may babaguhin -> `approve:`
-- Ikaw ang pipindot ng Schedule.
-- Kada linggo: screenshot ng analytics -> `weekly review`
+Buksan muna ang studio: i-double-click ang `herk-edit-kit\START-CREW.cmd`. Huwag isara ang itim na window habang gumagana ang crew. Ang mga utos, i-type sa kahon sa ibaba ng page (o kay Claude Code sa loob ng herk-edit-kit).
+
+**Isang beses lang (unang araw):**
+- `kilalanin mo ako`: magtatanong siya tungkol sa'yo, sa audience mo at sa offer mo. Sasagutin mo lang.
+- `pag-aralan style ko`: ibigay ang 2-3 pinakamagandang video mo. Isusulat niya ang style mo sa STYLE.md.
+- Punan ang `niche\NICHE.md` (o sabihin kay Producer na tulungan ka).
+
+**Araw-araw (mga 10 minuto ang sa'yo):**
+1. Umaga: `brief` -> may ideas para sa araw na ito, may sources.
+2. `script: #2` -> `shot plan: #2` (palitan ang #2 ng napili mong idea).
+3. Mag-shoot ka.
+4. I-drag ang video sa page -> pindutin ang Run all.
+5. Sa Needs your answer: Panoorin -> `revise: ...` kung may babaguhin -> `approve: ...`
+6. `post helper` -> ikaw ang pipindot ng Schedule.
+
+**Kada linggo:**
+- `Producer: gawan mo ako ng content plan para sa susunod na 7 araw` -> may idea, hook at format bawat araw.
+- Screenshot o export ng insights -> ilagay sa `analytics` -> `weekly review` (anong gumana, anong susunod).
+
+**Kada buwan:**
+- `Producer: gawan mo ako ng 30-day content plan batay sa weekly reviews` -> listahan ng 30 video, nakaayos bawat linggo.
+
+**Gusto mo bang kusa ang brief tuwing umaga?**
+Sabihin kay Claude Code: `Gawan mo ng scheduled task ang brief tuwing 8 AM habang bukas ang PC ko.` Gagana lang ito habang bukas ang PC at naka-login ka.
 
 May sira? I-type ang `crew doctor`.
 
