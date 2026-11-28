@@ -1,0 +1,69 @@
+AI CREW + AI EDITOR (Windows) - libreng prompt ni Bryan AI
+
+PAANO GAMITIN
+1. Gumawa ng bagong folder sa PC mo, hal. "AI Crew".
+2. Buksan ang Claude desktop app, pumunta sa Code, at piliin ang folder na iyan.
+3. I-copy lahat ng text na ito, i-paste, sagutan ang 3 linya sa ilalim, tapos i-send.
+4. Hintayin lang. Matagal-tagal ito, depende sa internet at PC mo.
+5. PAGKATAPOS NG SETUP, kausapin mo siya. Isang prompt ang setup, pero para talagang gumana para sa'yo, i-customize mo:
+   - I-type ang "kilalanin mo ako": sasagutin mo kung ano ang business o brand mo, goal mo, sino ang audience mo, at ang boses mo.
+   - Ilagay ang 3-5 sa best videos mo sa ai-crew-studio\style, tapos i-type ang "pag-aralan style ko".
+   - Pagkatapos ng bawat edit, sabihin kung ano ang babaguhin: "revise: <title>: <notes>".
+Kailangan: Windows 10 o 11, paid Claude plan (dito kasama ang Claude Code), internet. Libre ang prompt at ang editor kit.
+
+Libre itong gamitin at i-share. I-follow ang Bryan AI para sa iba pang libreng AI tools.
+
+=== SAGUTAN MO ITO ===
+Ano ang ginagawa mo: (isulat dito - hal. gumagawa ng AI videos / nagbebenta online / coach)
+Saan ka nagpo-post: (isulat dito - hal. Facebook, TikTok, YouTube)
+Wika: (isulat dito - English / Taglish / Tagalog)
+=== TAPOS ===
+
+=== PARA KAY CLAUDE (huwag nang galawin) ===
+Hi Claude! I'm a beginner on Windows. Set up two things for me in this folder: (A) a free AI video editor with auto-captions: Nate Herk's Herk Edit Kit plus free local Whisper, and (B) my AI Crew Studio, a page that shows my AI team and their work. Please do everything for me. Explain each step in one short, simple sentence in my language.
+
+PART A - THE EDITOR
+1. First check that winget works (if not, tell me to update "App Installer" from the Microsoft Store). Then check what's already on my PC: Node.js (version 22 or newer), Git, Python 3.10 or newer, FFmpeg with ffprobe, and Chrome. Install only what's missing, using winget. If Windows asks "Do you want to allow this app to make changes?", tell me to click Yes. After installing, refresh PATH, or tell me if I need to close and reopen the app.
+2. Download the kit: git clone https://github.com/nateherkai/herk-edit-kit.git
+3. Go inside the herk-edit-kit folder and run: npm ci, then npm run setup, then npm test. If something fails, fix it yourself and try again. Only ask me if you really can't fix it.
+4. Set up free captions on my PC (no API key, no signup). Install faster-whisper with pip. Choose the model like this: if I have an NVIDIA GPU and GPU mode actually works, use the built-in "turbo" model (large-v3-turbo). Otherwise run on CPU with int8 and use the "small" model, and tell me which one you picked. Never use a model whose name ends in ".en", because those turn Tagalog into English. Save every transcript in this kit's word-level JSON format: {text, audio_duration_secs, words:[{text,start,end}]} in seconds. Never run the kit's ElevenLabs transcription script. If you use npx hyperframes transcribe instead, never use its default small.en model.
+5. Test the captions: make a 5-second test voice with Windows' built-in text-to-speech saying "Hello, this is my first AI edit", transcribe it with word-level timestamps, and show me the result.
+6. Run npx hyperframes doctor and fix anything it flags. Then make a test video: npm run demo, then inside video-projects/demo run npx hyperframes lint, then npx hyperframes render --quality draft --output renders/demo.mp4
+
+PART B - THE AI CREW STUDIO
+7. Inside herk-edit-kit make a folder ai-crew-studio with: inbox (I drop scripts, notes, photos and raw videos here), drafts, style (I put my best finished videos here), ready (finished post packs), index.html, crew-data.js, CREW.md and SCHEDULE.md (posts per day: 1, days: Mon to Sat, time: 12:00 PM, time zone: this PC's time zone). Add "ai-crew-studio/" and "CLAUDE.local.md" to herk-edit-kit\.git\info\exclude so updating the kit never touches my studio.
+8. crew-data.js sets window.CREW = {updated, crew, needs, log, pipeline}. The crew (7): Producer (daily brief and checks), Editor (first edit of my videos with this kit, captions on), Thumbnail (picks the best cover frame), Writer (post captions per platform with keywords and hashtags, and post drafts from my documents), Strategist (topic ideas), Scheduler (puts approved posts into time slots from SCHEDULE.md), Analyst (reads numbers I paste or screenshot). Give each a fun name plus the role, a status (working, needs, error, done, idle, off) and its last job. pipeline lists each video and its step: inbox, editing, cover, caption, needs you, scheduled. Start with only the real setup work you just did (for example "Editor: kit installed, demo video rendered"). No fake work, no numbers.
+9. index.html is one file that opens by double-click, with no server and no internet:
+   - Top: my studio as ISOMETRIC pixel art on a <canvas> (about 430x240, scaled up with image-rendering: pixelated): a two-floor house on a small island at night, front walls cut away so I see inside. Downstairs one desk with a small screen per crew member (the Editor's desk has two screens) and me at a recording corner (ring light, camera). Upstairs a lounge. Outside a small pool with a palm tree, and the sea around. Draw floors and furniture as isometric boxes (top, left, right in three shades), back things first. Each crew member is a cute ORIGINAL little creature, a different animal each, never a famous character.
+   - Crew who are working, need me or have a problem sit at their desks; the rest enjoy the island, each doing something different: swimming in the pool, diving in the sea with bubbles, fishing on a small pier, floating on a ring, napping on a lounger, or reading upstairs. Bubbles: "..." working, orange "!" needs me, red "x" problem, green check done today. A name tag under each desk, and over me the number of things waiting for my OK.
+   - A switch at the top: Office | Pipeline. Pipeline looks like an automation builder: node cards on a dotted grid joined by curved wires: Inbox -> Editor -> Thumbnail -> Writer -> Needs you -> Scheduler -> Ready to post (you post). Each node shows its creature, a status light (yellow working, orange needs me, red problem, green done, grey idle) and how many videos are at that step. When a video moves to the next step, a glowing dot travels along the wire. Under the canvas, a small Runs list shows each video's path through the steps with times from the log. Clicking a crew member or a card opens its panel: job, last 5 log lines, and for the Scheduler a small form (posts per day, days, time, time zone defaulting to this PC's) with a "Copy settings" button that copies a line like schedule: 1 per day, Mon-Sat, 12:00 PM, Asia/Manila for me to paste to you.
+   - Beside the studio (under it on narrow screens and phones): Needs you (each item with its caption, a video preview if it's a video, and "Copy approve" / "Copy skip" buttons that copy a line like approve: <title> for me to paste to you), Editor (the latest finished videos playing in <video> using relative paths), Log (latest 15, newest first).
+   - Every 5 seconds load crew-data.js again by adding a new <script> tag with ?t=<time>, then redraw, so the studio moves while you work. Show one line: "Updates when Claude works. Nothing posts by itself."
+   - Dark, cozy, clean. Orange only for "needs you". Labels 13px or bigger. Footer: "Made with Bryan AI's free prompt"
+10. CREW.md holds the crew's rules in my language: who is who, the commands below, and these rules: after EVERY job, update crew-data.js (the member's status plus one log line with time, who and what) so the studio moves; for transcripts and captions always use local faster-whisper (never a paid transcription service, never ask me for a key); never post, send, delete or buy anything; never invent results, numbers or reviews; never show a key or password. Also: after a job, move the file from inbox to ai-crew-studio\inbox\done so it is never done twice; if inbox has nothing new, only update the "updated" time in crew-data.js and stop; every edit is a first draft for my review; use only my own footage and this kit's own cards (no paid generation, no paid transcription); never put the AI Automation Society logo or brand files in my videos; if my language is Taglish or Tagalog, show me the transcript of my first video before adding captions, try language "tl" and auto-detect, and keep whichever matches what I actually said. Then create herk-edit-kit\CLAUDE.local.md with one line: @ai-crew-studio/CREW.md so you load the crew rules every time I open this folder.
+    Commands:
+    - "crew on": read ai-crew-studio\CREW.md and follow it.
+    - "kilalanin mo ako": interview me, one short question at a time (10 at most): my business or brand name and what I do, my goal for the next 3 months (for example more followers, more sales, more leads), who watches me, what I sell or offer, my links, the platforms I post on, words I use and words I never use, and paste 3 of my old captions so you learn my voice. Save it as ai-crew-studio\ME.md. The Writer and Strategist always read ME.md first.
+    - "pag-aralan style ko": study the videos in ai-crew-studio\style. Pull frames at scene changes with FFmpeg and transcripts with local faster-whisper, then write ai-crew-studio\STYLE.md: how long my hooks are, how often I cut, caption look and position (never over my face), zooms, B-roll, pacing. The Editor follows STYLE.md on every edit. After each edit, when I give feedback (for example "mas mabilis" or "mas malaki captions"), add it to STYLE.md so the next edit is closer to my style.
+    - "check inbox": text or photos go to the Writer (3 post drafts saved in drafts and added to Needs you); videos go to the Editor (edit with this kit's own workflow, captions on, save the finished video, add it to Needs you).
+    - "run all": take every new video in inbox through the whole pipeline: Editor (first edit, captions on, following STYLE.md), Thumbnail (pull frames with FFmpeg, pick the clearest frame with my face and good light, save it next to the video as cover.jpg), Writer (read the transcript and ME.md, write one caption per platform I use with keywords and hashtags), then add it to Needs you. Update crew-data.js after each step so the studio and pipeline move.
+    - "approve: <title>" / "skip: <title>": change the status only. On approve, the Scheduler gives it the next free slot from SCHEDULE.md and makes a post pack in ready\<date time title>: the video, cover.jpg, one caption .txt per platform and when to post. I upload or schedule it myself.
+    - "schedule: ...": update SCHEDULE.md.
+    - "revise: <title>: <my notes>": the Editor re-edits that video with my notes and adds the notes to STYLE.md.
+    - "daily brief": the Producer sums up what's done, what's waiting and the next step.
+    - "crew doctor": check Node, Git, Python, FFmpeg, faster-whisper, npx hyperframes doctor and npm test; fix whatever is broken yourself; tell me the result in 3 lines.
+11. Open index.html and the demo video for me, and tell me where they're saved.
+12. PAANO GAMITIN: make ai-crew-studio\PAANO-GAMITIN.md in my language and a "Paano gamitin" button at the top of index.html that opens the same guide in a panel. Keep it short, simple and friendly: (a) The studio is only a window. The crew works when I type in this Claude Code chat, inside the herk-edit-kit folder. (b) Next time: open the Claude app, go to Code, choose the herk-edit-kit folder, and type "crew on". (c) One card per crew member: what it does, one example line to type (for example "Producer: daily brief", "Strategist: gusto ko ng video tungkol sa ...", "Writer: gawan mo ng script ang #2", put a video in inbox then "run all", "schedule: 1 per day, Mon-Sat, 12:00 PM", "Analyst: basahin mo 'tong screenshot"), and what it hands me. (d) What the bubbles mean, and what Needs you, Copy approve and the Pipeline do. (e) A simple daily routine: morning daily brief, give ideas or videos, check Needs you, approve, then I upload myself. (f) It does not connect to my social media accounts and nothing posts by itself.
+
+FINAL SUMMARY (short): what you installed, where the kit and the studio are, and exactly how I start: open the herk-edit-kit folder in Claude Code, type "kilalanin mo ako", put 3-5 of my best videos in ai-crew-studio\style and type "pag-aralan style ko", then drop my video in ai-crew-studio\inbox, type "run all", then watch the studio and the pipeline. Tell me to click "Paano gamitin" in the studio anytime. Then start "kilalanin mo ako" right away: ask me the first question only.
+
+Don't ask me for any API key for this setup. Never show any key or password on screen. If something fails, fix it yourself and try again; ask me only if you really can't.
+
+=== OPTIONAL: KUSANG MAG-CHECK KADA ORAS (para sa'yo, hindi kay Claude) ===
+1. Sa Claude desktop app: Code, Scheduled, New task.
+2. I-on ang "Only on this computer" at piliin ang herk-edit-kit folder.
+3. Schedule: Hourly. Prompt: "run all. Kung walang bagong video sa inbox, tumigil ka agad."
+4. I-click ang Run now. Kapag may permission na lumabas, piliin ang "always allow".
+5. Gagana lang ito habang bukas ang PC at ang Claude app. Kapag naka-sleep ang PC, lalaktawan ang run. Kasama ito sa usage limit ng plan mo.
+
+Editor: libreng Herk Edit Kit ni Nate Herk (MIT) - https://github.com/nateherkai/herk-edit-kit

@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="tl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Crew Studio · Drop & Go</title>
+<style>
+:root{--bg:#0b1220;--panel:#121a2b;--panel2:#0f1626;--line:#24304a;--txt:#eaf0f7;--mute:#9fb0c6;--hot:#F2620F;--ok:#3fb37f;--warn:#e9c046;--bad:#e5484d;--sea:#0e3b5c}
+*{box-sizing:border-box}html,body{margin:0;height:100%}body{background:var(--bg);color:var(--txt);font:14px/1.45 Inter,system-ui,sans-serif;display:flex;flex-direction:column}
+button,select,input{font:inherit;color:var(--txt);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:40px;cursor:pointer;white-space:nowrap}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--hot);outline-offset:1px}
+button.go{background:#1f9d62;border-color:#1f9d62;color:#04140c;font-weight:700}button.on{border-color:var(--hot);color:#ffd9c2}
+header{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line);background:#0d1526}
+h1{font-size:16px;margin:0 8px 0 0}h1 b{color:var(--hot)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg button{border:0;border-radius:0;background:transparent}.seg button.act{background:#1d2a44;color:#fff;font-weight:600}
+.chip{font-size:12px;color:#ffd9c2;border:1px dashed #7a4a2a;border-radius:99px;padding:3px 10px}
+.sp{flex:1}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px;padding:12px;min-height:0}
+.stagewrap{display:flex;flex-direction:column;gap:10px;min-height:0}
+.stage{position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--sea);aspect-ratio:16/9;width:100%}
+canvas#isl{width:100%;height:100%;display:block;image-rendering:pixelated}
+#pipe{position:absolute;inset:0;display:none;background-color:#0d1424;background-image:radial-gradient(#26324b 1px,transparent 1.2px);background-size:18px 18px}
+#pipe svg{position:absolute;inset:0;width:100%;height:100%}
+.node{position:absolute;width:150px;min-height:70px;padding-bottom:22px !important;background:#141e33;border:1px solid #2b3a5a;border-radius:12px;padding:8px 10px 8px 46px;cursor:grab;user-select:none;box-shadow:0 4px 14px #0007;transition:left .4s,top .4s}
+.node.drag{transition:none;cursor:grabbing}.node .ic{position:absolute;left:8px;top:10px;width:30px;height:30px}
+.node b{display:block;font-size:13px}.node small{display:block;color:var(--mute);font-size:11.5px;line-height:1.25}
+.node .lt{position:absolute;right:8px;top:8px;width:10px;height:10px;border-radius:50%;background:#56627a}
+.node .ct{position:absolute;left:46px;bottom:5px;font-size:11px;color:var(--mute)}
+.node.working{border-color:var(--warn);box-shadow:0 0 0 1px var(--warn),0 0 18px #e9c04633}.node.working .lt{background:var(--warn)}
+.node.needs{border-color:var(--hot);box-shadow:0 0 0 1px var(--hot),0 0 18px #f2620f33}.node.needs .lt{background:var(--hot)}
+.node.done .lt{background:var(--ok)}.node.off{opacity:.45}
+.node.dropn{border-style:dashed;border-color:#4b7bd1;background:#132341}
+.tag{position:absolute;left:10px;bottom:10px;font-size:12px;color:var(--mute);background:#0b1220cc;border:1px solid var(--line);border-radius:8px;padding:4px 8px}
+.ctl{position:absolute;right:10px;top:10px;display:flex;gap:6px}
+.cmd{display:flex;gap:8px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px}
+.cmd label{font-size:12px;color:var(--mute);width:100%}.cmd input{flex:1;min-width:180px;cursor:text}
+aside{display:flex;flex-direction:column;gap:10px;min-height:0}
+.board{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px;overflow:auto;flex:1;min-height:200px}
+.board h2{font-size:13px;margin:2px 4px 8px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+details.sec{border:1px solid var(--line);border-radius:10px;margin:0 0 8px;background:var(--panel2)}
+details.sec>summary{list-style:none;cursor:pointer;padding:9px 10px;font-weight:700;display:flex;gap:8px;align-items:center}
+details.sec>summary::-webkit-details-marker{display:none}details.sec>summary .n{margin-left:auto;font-size:12px;color:var(--mute)}
+details.sec.hot{border-color:var(--hot)}details.sec.hot>summary{color:#ffb48a}
+.card{margin:0 8px 8px;padding:8px;border:1px solid var(--line);border-radius:9px;background:#0f1729}
+.card .t{font-weight:600;font-size:13px}.card .m{font-size:12px;color:var(--mute)}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;border-radius:5px;padding:1px 6px;margin:4px 4px 0 0;border:1px solid}
+.p-wait{color:#ffd28a;border-color:#7a5a1a}.p-need{color:#ffb48a;border-color:var(--hot)}.p-work{color:#f3df8a;border-color:#7a6a1a}.p-done{color:#9fe3c0;border-color:#1f6b47}.p-size{color:#b9c6da;border-color:#3a4766}
+.card .row{display:flex;gap:6px;margin-top:6px}.card .row button{min-height:34px;padding:4px 10px;font-size:12.5px}
+.empty{margin:0 10px 8px;color:var(--mute);font-size:12.5px}
+.log{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px;max-height:190px;overflow:auto;font:12.5px/1.45 ui-monospace,Consolas,monospace}
+.log div{border-bottom:1px solid #1b2640;padding:3px 0;color:#cdd8e8}.log div span{color:var(--mute)}
+#drop{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:#0b1220d9;border:4px dashed #4b7bd1}
+#drop.show{display:grid}#drop div{font-size:28px;font-weight:800;text-align:center}#drop small{display:block;font-size:14px;color:var(--mute);font-weight:500;margin-top:6px}
+.prog{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:40;background:#132341;border:1px solid #2b4a80;border-radius:10px;padding:8px 12px;min-width:260px;display:none}
+.prog i{display:block;height:6px;background:#4b7bd1;border-radius:9px;width:0;margin-top:6px;transition:width .15s}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#f3eee8;color:#111;padding:9px 14px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:60;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+.foot{font-size:12px;color:var(--mute);padding:0 14px 10px}
+@media(max-width:900px){.tag{display:none}main{grid-template-columns:1fr}aside{order:2}.board{max-height:none}}
+@media(prefers-reduced-motion:reduce){.node{transition:none}.toast{transition:none}}
+</style></head><body>
+<header>
+ <h1>AI Crew · <b>Drop &amp; Go</b></h1>
+ <div class="seg"><button id="vIsl" class="act">Island</button><button id="vPipe">Pipeline</button></div>
+ <button class="go" id="runAll">▶ Run all</button>
+ <button id="addSample">+ Sample video</button>
+ <span class="chip" id="modeChip">PREVIEW · sample data · walang totoong upload</span>
+ <span class="sp"></span>
+ <button id="aff">Affiliate: off</button>
+ <button id="snd">Sound: off</button>
+ <button id="alr">Alerts</button>
+</header>
+<main>
+ <div class="stagewrap">
+  <div class="stage" id="stage">
+   <canvas id="isl" width="960" height="540" aria-label="Island studio"></canvas>
+   <div id="pipe"><svg id="wires"></svg><div class="ctl"><button id="tidy">Tidy up</button></div></div>
+   <div class="tag" id="tag">I-drag ang video kahit saan sa page · lulutang siya papunta sa Pier</div>
+  </div>
+  <div class="cmd">
+   <label for="cmdTxt" id="cmdLbl">Utos sa crew (preview: sa totoong setup, si Claude ang gagawa nito)</label>
+   <select id="who" aria-label="Crew member"></select>
+   <input id="cmdTxt" placeholder="hal. gusto ko ng video tungkol sa AI tools para sa negosyo">
+   <button id="send">Send</button><button id="status">status</button>
+  </div>
+ </div>
+ <aside>
+  <div class="board" id="board"><h2>Task board</h2><div id="secs"></div></div>
+  <div class="log" id="log" aria-live="polite"></div>
+ </aside>
+</main>
+<div class="foot" id="foot">Preview ng Level-up 6. Sa PC mo, START-CREW ang magbubukas nito at doon talaga mase-save sa inbox ang video. Nothing posts by itself.</div>
+<div id="drop"><div>Ihulog dito 🏝️<small>Lulutang ang video papunta sa Pier, tapos sa inbox</small></div></div>
+<div class="prog" id="prog"><span id="progT">Uploading…</span><i id="progB"></i></div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;let MODE='demo';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2200)}
+const now=()=>new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+function log(who,msg){const d=document.createElement('div');d.innerHTML=`<span>${now()}</span> <b>${esc(who)}</b> ${esc(msg)}`;$('#log').prepend(d);while($('#log').children.length>40)$('#log').lastChild.remove()}
+
+/* ---------- spots & crew ---------- */
+const SPOTS={
+ cmd:{x:480,y:196,n:'Command Hut'}, edit:{x:292,y:246,n:'Edit Bay'}, write:{x:668,y:246,n:"Writers' Hut"},
+ cover:{x:214,y:330,n:'Cover Corner'}, qa:{x:420,y:318,n:'Check Desk'}, cal:{x:738,y:330,n:'Calendar Tower'},
+ pier:{x:780,y:420,n:'Pier'}
+};
+const CREW=[
+ {id:'producer',name:'Sol',role:'Producer',sp:'chick',col:'#f5c542',home:'cmd'},
+ {id:'editor',name:'Pugita',role:'Editor',sp:'octo',col:'#e86a8a',home:'edit'},
+ {id:'thumb',name:'Mingming',role:'Thumbnail',sp:'cat',col:'#f2a65a',home:'cover'},
+ {id:'writer',name:'Kuwago',role:'Writer',sp:'owl',col:'#8f7ad9',home:'write'},
+ {id:'strat',name:'Pawi',role:'Strategist',sp:'turtle',col:'#4cc38a',home:'write'},
+ {id:'qa',name:'Alimango',role:'QA',sp:'crab',col:'#e5484d',home:'qa'},
+ {id:'sched',name:'Pingo',role:'Scheduler',sp:'peng',col:'#5aa9e6',home:'cal'},
+ {id:'analyst',name:'Lobo',role:'Analyst',sp:'fox',col:'#ff8a3d',home:'cmd'}
+];
+const IDLE=[{k:'vb1',x:520,y:404},{k:'vb2',x:600,y:404},{k:'surf',x:140,y:196},{k:'fish',x:888,y:470},{k:'pool',x:330,y:408},{k:'nap',x:398,y:430},{k:'lounge1',x:640,y:440},{k:'lounge2',x:676,y:446}];
+CREW.forEach((c,i)=>{const s=IDLE[i];c.x=s.x;c.y=s.y;c.tx=s.x;c.ty=s.y;c.idle=s.k;c.state='idle';c.last='Nag-setup ng studio (sample)';});
+const byRole=r=>CREW.find(c=>c.role===r);
+function goWork(c,spot,state){const s=SPOTS[spot];const same=CREW.filter(o=>o!==c&&o.at===spot).length;c.tx=s.x+(same?24:-6);c.ty=s.y+34;c.at=spot;c.state=state||'working'}
+function goIdle(c,state){const s=IDLE.find(i=>i.k===c.idle);c.tx=s.x;c.ty=s.y;c.at=null;c.state=state||'idle'}
+$('#who').innerHTML=CREW.map(c=>`<option value="${c.id}">${c.role} (${c.name})</option>`).join('');
+
+/* ---------- items ---------- */
+let items=[],asks=[{q:'Para kanino ang susunod mong video: negosyo o creators?',who:'Strategist'}],outputs=[],nid=1,affiliate=false;
+function addItem(name,state){const it={id:nid++,name,step:'drop',status:'new',size:'MEDIUM',member:'—',spot:'Pier'};if(state)Object.assign(it,state);items.push(it);return it}
+
+
+/* ---------- pipeline ---------- */
+const NODES=[
+ ['drop','Drop videos here','Pier · inbox',null],['edit','Editor','First edit, captions on','editor'],['thumb','Thumbnail','Picks the cover','thumb'],
+ ['write','Writer','SEO captions + keywords','writer'],['aff','Affiliate','TikTok Shop / Shopee link','writer'],['qa','QA','Captions, typos, links','qa'],
+ ['needs','Needs you','Approve or skip',null],['sched','Scheduler','Next free slot','sched'],['post','Posting helper','Hand to Claude',null],['prod','Producer','Checks + status','producer']
+];
+const LAYOUT={drop:[3,8],edit:[22,8],thumb:[41,8],write:[60,8],aff:[79,8],qa:[79,46],needs:[60,46],sched:[41,46],post:[22,46],prod:[3,46]};
+const pipe=$('#pipe');
+NODES.forEach(([k,t,s,cr])=>{const d=document.createElement('div');d.className='node'+(k==='drop'?' dropn':'');d.id='n_'+k;
+ d.innerHTML=`<canvas class="ic" width="30" height="30"></canvas><b>${t}</b><small>${s}</small><span class="lt"></span><span class="ct"></span>`;pipe.appendChild(d);
+ const cv=d.querySelector('canvas').getContext('2d');const c=cr?CREW.find(x=>x.id===cr):null;if(c){cv.save();cv.translate(15,19);drawCreature(cv,c,0,0,0,true);cv.restore()}else{cv.fillStyle=k==='drop'?'#4b7bd1':k==='needs'?'#F2620F':'#7a8aa8';cv.beginPath();cv.arc(15,15,11,0,7);cv.fill();cv.fillStyle='#fff';cv.font='bold 13px sans-serif';cv.textAlign='center';cv.fillText(k==='drop'?'⬇':k==='needs'?'!':'➤',15,20)}
+ drag(d)});
+function tidy(){NODES.forEach(([k])=>{const n=$('#n_'+k),[x,y]=LAYOUT[k];n.style.left=x+'%';n.style.top=y+'%'});setTimeout(wires,450)}
+function drag(el){let sx,sy,ox,oy,mv=false;el.addEventListener('pointerdown',e=>{if(e.button)return;mv=true;el.classList.add('drag');sx=e.clientX;sy=e.clientY;ox=el.offsetLeft;oy=el.offsetTop;el.setPointerCapture(e.pointerId)});
+ el.addEventListener('pointermove',e=>{if(!mv)return;el.style.left=(ox+e.clientX-sx)+'px';el.style.top=(oy+e.clientY-sy)+'px';wires()});
+ el.addEventListener('pointerup',()=>{mv=false;el.classList.remove('drag')})}
+const ORDER=['drop','edit','thumb','write','aff','qa','needs','sched','post','prod'];
+function anchor(k,side){const n=$('#n_'+k),p=pipe.getBoundingClientRect(),r=n.getBoundingClientRect();return {x:(side==='out'?r.right:r.left)-p.left,y:r.top-p.top+r.height/2}}
+function wires(){const svg=$('#wires');let h='';for(let i=0;i<ORDER.length-1;i++){const a=ORDER[i],b=ORDER[i+1];const A=anchor(a,'out'),B=anchor(b,'in');
+  const back=B.x<A.x;const A2=back?anchor(a,'in'):A,B2=back?anchor(b,'out'):B;const dx=Math.max(50,Math.abs(B2.x-A2.x)/2)*(back?-1:1);
+  const off=(a==='aff'&&!affiliate)||(b==='aff'&&!affiliate);
+  h+=`<path id="w_${a}" d="M${A2.x},${A2.y} C${A2.x+dx},${A2.y} ${B2.x-dx},${B2.y} ${B2.x},${B2.y}" fill="none" stroke="${off?'#26324b':'#3d6b5a'}" stroke-width="2.5" stroke-dasharray="${off?'4 6':'0'}"/>`}
+ svg.innerHTML=h+'<g id="dots"></g>'}
+let dots=[];function sendDot(from){const p=document.getElementById('w_'+from);if(!p)return;dots.push({p,t:0})}
+function dotLoop(){const g=document.getElementById('dots');if(g){g.innerHTML=dots.map(d=>{const L=d.p.getTotalLength(),pt=d.p.getPointAtLength(L*Math.min(1,d.t));return `<circle cx="${pt.x}" cy="${pt.y}" r="6" fill="#7dffb8" opacity=".95"/><circle cx="${pt.x}" cy="${pt.y}" r="12" fill="#7dffb8" opacity=".18"/>`}).join('')}
+ dots.forEach(d=>d.t+=RM?1:0.02);dots=dots.filter(d=>d.t<=1.05);requestAnimationFrame(dotLoop)}
+function paintNodes(){const cnt={};items.forEach(i=>{if(i.status!=='done')cnt[i.step]=(cnt[i.step]||0)+1});
+ NODES.forEach(([k,,,cr])=>{const n=$('#n_'+k);n.classList.remove('working','needs','done','off');const c=cr&&CREW.find(x=>x.id===cr);
+  if(k==='aff'&&!affiliate)n.classList.add('off');else if(k==='needs'&&cnt.needs)n.classList.add('needs');else if(c&&c.state==='working'&&curStep===k)n.classList.add('working');else if(cnt[k])n.classList.add('working');else if(c&&c.state==='done')n.classList.add('done');
+  n.querySelector('.ct').textContent=(cnt[k]||0)+' video'+((cnt[k]||0)===1?'':'s')})}
+
+/* ---------- board ---------- */
+const open={needs:true,asks:true,work:true,out:false,fin:false};
+function renderBoard(){
+ const needs=items.filter(i=>i.status==='needs'),work=items.filter(i=>i.status==='working'||i.status==='new'),fin=items.filter(i=>i.status==='done');
+ const sec=(k,title,arr,html,hot)=>`<details class="sec ${hot&&arr.length?'hot':''}" data-k="${k}" ${open[k]?'open':''}><summary>${title}<span class="n">${arr.length}</span></summary>${arr.length?arr.map(html).join(''):'<div class="empty">Wala pa.</div>'}</details>`;
+ const card=(i,extra)=>`<div class="card"><div class="t">${esc(i.name)}</div><div class="m">${esc(i.member)} · ${esc(i.spot)}</div><span class="pill p-size">${i.size}</span>${extra||''}</div>`;
+ $('#secs').innerHTML=
+  sec('needs','Needs your answer',needs,i=>card(i,`<span class="pill p-need">NEEDS YOUR ANSWER</span><div class="row"><button data-ap="${i.id}">Approve</button><button data-sk="${i.id}">Skip</button></div>`),true)+
+  sec('asks','Crew asks',asks,(a,ix)=>`<div class="card"><div class="t">${esc(a.q)}</div><div class="m">${esc(a.who)}</div><span class="pill p-wait">WAITING</span><div class="row"><button data-ans="${ix}">Sagutin</button></div></div>`)+
+  sec('work','Working now',work,i=>card(i,`<span class="pill ${i.status==='new'?'p-wait':'p-work'}">${i.status==='new'?'WAITING · Run all':'WORKING'}</span>`))+
+  sec('out','Latest outputs',outputs.slice().reverse(),o=>`<div class="card"><div class="t">${esc(o.t)}</div><div class="m">${esc(o.who)}</div><span class="pill p-done">OUTPUT</span></div>`)+
+  sec('fin','Finished tasks',fin,i=>card(i,`<span class="pill p-done">DONE</span><div class="m">${esc(i.note||'')}</div>${i.hand?`<div class="row"><button data-hand="${i.id}">Hand to Claude</button></div><div class="m">Ikaw ang pipindot ng Schedule. Ang Meta o TikTok mismo ang magpo-post sa oras na 'yan, kahit naka-off na ang PC mo.</div>`:''}`));
+ paintNodes();
+}
+$('#secs').addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.k)open[d.dataset.k]=d.open},true);
+
+/* ---------- sound + alerts ---------- */
+let sound=false,ac=null,alerts=false;
+function chime(){if(!sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();[660,880].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.0001,ac.currentTime+i*.12);g.gain.exponentialRampToValueAtTime(.15,ac.currentTime+i*.12+.02);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+i*.12+.3);o.connect(g).connect(ac.destination);o.start(ac.currentTime+i*.12);o.stop(ac.currentTime+i*.12+.32)})}catch(e){}}
+function notify(t){chime();if(alerts){try{new Notification('AI Crew',{body:t})}catch(e){}}}
+$('#snd').onclick=()=>{sound=!sound;$('#snd').textContent='Sound: '+(sound?'on':'off');$('#snd').classList.toggle('on',sound);if(sound)chime()};
+$('#alr').onclick=async()=>{try{const p=await Notification.requestPermission();alerts=p==='granted';toast(alerts?'Alerts on':'Hindi pinayagan ng browser dito. Sa PC mo, gagana ito sa localhost.')}catch(e){toast('Walang notifications sa preview na ito. Sa PC mo, gagana ito sa localhost.')}$('#alr').classList.toggle('on',alerts)};
+$('#aff').onclick=()=>{affiliate=!affiliate;$('#aff').textContent='Affiliate: '+(affiliate?'on':'off');$('#aff').classList.toggle('on',affiliate);wires();paintNodes();log('Producer','Affiliate mode '+(affiliate?'on':'off'))};
+
+/* ---------- run all ---------- */
+let running=false,curStep=null;const wait=ms=>new Promise(r=>setTimeout(r,RM?Math.min(ms,400):ms));
+async function step(it,k,role,spot,ms,msg,out){const c=byRole(role);it.step=k;it.status='working';it.member=role;it.spot=SPOTS[spot].n;curStep=k;goWork(c,spot);renderBoard();log(role,msg+' · '+it.name);await wait(ms);c.state='done';c.last=msg;if(out)outputs.push({t:it.name.replace(/\.\w+$/,'')+': '+out,who:role});goIdle(c,'done');sendDot(k)}
+async function runAll(){if(MODE!=='demo'){doCmd('run all');return}if(running)return;const q=items.filter(i=>i.status==='new');if(!q.length){toast('Walang bagong video sa inbox. I-drag ang video o pindutin ang + Sample video.');log('Producer','Walang bago sa inbox. Tumigil agad.');return}
+ running=true;$('#runAll').textContent='Working…';$('#runAll').disabled=true;
+ for(const it of q){sendDot('drop');
+  await step(it,'edit','Editor','edit',3200,'First edit, captions on','first edit (sample)');
+  await step(it,'thumb','Thumbnail','cover',2000,'Pumili ng cover','cover.jpg');
+  await step(it,'write','Writer','write',2600,'Captions para sa FB, TikTok, YouTube','3 captions + keywords');
+  if(affiliate)await step(it,'aff','Writer','write',1500,'Nilagay ang affiliate link mo','1 link');
+  await step(it,'qa','QA','qa',2000,'Check: captions hindi tumatakip sa mukha, http:// links, walang typo','QA passed');
+  it.step='needs';it.status='needs';it.member='QA';it.spot='Check Desk';curStep=null;goWork(byRole('Producer'),'cmd','needs');renderBoard();log('Producer','Ready na para sa approval mo: '+it.name);notify('Kailangan ka: '+it.name);
+ }
+ running=false;$('#runAll').textContent='▶ Run all';$('#runAll').disabled=false;setTimeout(()=>{const p=byRole('Producer');if(p.state==='needs')goIdle(p,'done')},2500)}
+$('#runAll').onclick=runAll;
+$('#secs').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.hand){const it=items.find(i=>i.id==b.dataset.hand);try{const r=await fetch(it.hand.replace(/\\/g,'/'),{cache:'no-store'});if(!r.ok)throw 0;copyText(await r.text(),'I-paste sa Claude chat na may Claude in Chrome. Hihinto siya bago ang Schedule.')}catch(x){toast('Wala pang HAND-TO-CLAUDE.txt sa post pack na ito.')}return}
+ if(MODE!=='demo'){const it=items.find(i=>i.id==(b.dataset.ap||b.dataset.sk));if(b.dataset.ap&&it)doCmd('approve: '+it.name);if(b.dataset.sk&&it)doCmd('skip: '+it.name);if(b.dataset.ans){const a=asks[+b.dataset.ans];const c=CREW.find(x=>a&&String(a.who).toLowerCase().includes(x.role.toLowerCase()));if(c)$('#who').value=c.id;$('#cmdTxt').focus();toast('I-type ang sagot mo, tapos Send.')}return}
+ if(b.dataset.ap){const it=items.find(i=>i.id==b.dataset.ap);it.status='working';renderBoard();log('You','approve: '+it.name);
+  const c=byRole('Scheduler');it.step='sched';it.member='Scheduler';it.spot='Calendar Tower';goWork(c,'cal');renderBoard();await wait(2200);sendDot('sched');
+  it.step='post';it.status='done';it.member='Posting helper';it.spot='ready folder';it.note='Naka-slot: Sab 12:00 PM · Hand to Claude, ikaw ang pipindot ng Schedule';goIdle(c,'done');outputs.push({t:it.name+': post pack sa ready',who:'Scheduler'});log('Scheduler','Post pack ready · '+it.name+' · ikaw ang pipindot ng Schedule');renderBoard()}
+ if(b.dataset.sk){const it=items.find(i=>i.id==b.dataset.sk);it.status='done';it.note='Skipped';log('You','skip: '+it.name);renderBoard()}
+ if(b.dataset.ans){const a=asks.splice(+b.dataset.ans,1)[0];log('You','Sagot kay '+a.who+': para sa negosyo (sample)');renderBoard()}
+});
+
+/* ---------- command box ---------- */
+$('#send').onclick=async()=>{const txt=$('#cmdTxt').value.trim();const c=CREW.find(x=>x.id===$('#who').value);if(!txt){toast('I-type muna ang utos mo.');return}
+ if(MODE!=='demo'){$('#cmdTxt').value='';doCmd(c.role+': '+txt);return}
+ $('#cmdTxt').value='';log('You',c.role+': '+txt);goWork(c,c.home);c.last=txt;renderBoard();await wait(2500);
+ const reply={Strategist:'5 angle na may hook (sample)',Writer:'Script + 3 captions (sample)',Producer:'Daily brief (sample)',Editor:'Notes para sa edit (sample)',Analyst:'3 next steps (sample)',Scheduler:'Schedule updated (sample)',QA:'Check done (sample)',Thumbnail:'3 cover options (sample)'}[c.role];
+ outputs.push({t:reply+': '+txt.slice(0,40),who:c.role});log(c.role,reply+'. Sa totoong setup, si Claude ang gagawa nito.');goIdle(c,'done');renderBoard()};
+$('#cmdTxt').addEventListener('keydown',e=>{if(e.key==='Enter')$('#send').click()});
+$('#status').onclick=()=>{if(MODE!=='demo'){doCmd('status');return}const n=items.filter(i=>i.status==='needs').length,w=items.filter(i=>i.status==='working'||i.status==='new').length,d=items.filter(i=>i.status==='done').length;
+ log('Producer',`Status: ${d} tapos · ${w} nasa pila/ginagawa · ${n} naghihintay sa'yo. Next: ${n?'i-approve ang nasa Needs you':w?'pindutin ang Run all':'mag-drop ng bagong video'}.`)};
+
+/* ---------- drop ---------- */
+let dragN=0;const OK=/\.(mp4|mov|m4v|webm|jpe?g|png|txt|md)$/i;
+addEventListener('dragenter',e=>{e.preventDefault();dragN++;$('#drop').classList.add('show')});
+addEventListener('dragleave',e=>{dragN=Math.max(0,dragN-1);if(!dragN)$('#drop').classList.remove('show')});
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',e=>{e.preventDefault();dragN=0;$('#drop').classList.remove('show');const fs=[...(e.dataTransfer&&e.dataTransfer.files||[])];if(!fs.length)return;
+ const good=fs.filter(f=>OK.test(f.name)),bad=fs.length-good.length;if(bad)toast(bad+' file ang hindi tinanggap (video, photo o notes lang).');good.forEach((f,i)=>setTimeout(()=>receive(f.name,f),i*900))});
+function receive(name,file){if(MODE==='live'&&file){upload(file);return}if(MODE==='readonly'){toast('Buksan ang START-CREW para gumana ang drag at Run all.');return}const p=$('#prog'),b=$('#progB');p.style.display='block';$('#progT').textContent='Uploading '+name+' (preview)';b.style.width='0';let w=0;
+ const iv=setInterval(()=>{w+=12;b.style.width=Math.min(100,w)+'%';if(w>=100){clearInterval(iv);p.style.display='none';bottles.push({name,t:0});
+  setTimeout(()=>{const it=addItem(name);log('Pier','Dumating sa inbox: '+name);sendDot('drop');renderBoard();toast('Nasa inbox na: '+name+'. Pindutin ang Run all.')},RM?50:2600)}},90)}
+let sn=1;$('#addSample').onclick=()=>receive('sample-video-'+(sn++)+'.mp4');
+
+/* ---------- island drawing ---------- */
+const cv=$('#isl'),x=cv.getContext('2d');let T=0,bottles=[],vb={a:0,b:0,ball:0,dir:1},fishN=0,surfN=0;
+function sky(){const h=new Date().getHours();return h>=18||h<6?'night':'day'}
+function drawCreature(g,c,X,Y,t,icon){const k=c.sp,col=c.col,b=icon?0:Math.sin(t/8+X)*1.2;g.save();g.translate(X,Y+b);
+ const light=shade(col,40),dark=shade(col,-40);
+ if(k==='octo'){g.fillStyle=dark;for(let i=-2;i<=2;i++){g.fillRect(i*4-1,4,3,6+((i+Math.round(t/6))%2+2)%2)}}
+ if(k==='crab'){g.fillStyle=dark;g.fillRect(-14,-4,5,4);g.fillRect(9,-4,5,4);g.fillRect(-12,-8,3,5);g.fillRect(9,-8,3,5)}
+ if(k==='fox'){g.fillStyle=col;g.beginPath();g.moveTo(9,4);g.lineTo(17,-2);g.lineTo(14,8);g.fill();g.fillStyle='#fff';g.fillRect(14,-2,3,3)}
+ if(k==='turtle'){g.fillStyle='#2f7d55';g.beginPath();g.ellipse(0,1,12,9,0,0,7);g.fill();g.fillStyle='#3fa06c';g.fillRect(-5,-3,4,4);g.fillRect(2,-1,4,4)}
+ g.fillStyle=col;g.beginPath();g.ellipse(0,0,10,9,0,0,7);g.fill();
+ g.fillStyle=light;g.beginPath();g.ellipse(0,3,6,5,0,0,7);g.fill();
+ if(k==='cat'||k==='fox'){g.fillStyle=col;g.beginPath();g.moveTo(-9,-4);g.lineTo(-6,-13);g.lineTo(-2,-7);g.fill();g.beginPath();g.moveTo(9,-4);g.lineTo(6,-13);g.lineTo(2,-7);g.fill()}
+ if(k==='owl'){g.fillStyle=dark;g.beginPath();g.moveTo(-8,-6);g.lineTo(-5,-12);g.lineTo(-2,-7);g.fill();g.beginPath();g.moveTo(8,-6);g.lineTo(5,-12);g.lineTo(2,-7);g.fill();g.strokeStyle='#222';g.lineWidth=1;g.strokeRect(-7,-5,5,4);g.strokeRect(2,-5,5,4)}
+ if(k==='peng'){g.fillStyle='#1d2b44';g.beginPath();g.ellipse(0,-1,10,9,0,Math.PI,0);g.fill()}
+ if(k==='chick'){g.fillStyle='#ffdf6b';g.fillRect(-1,-13,2,5);g.fillRect(-3,-12,2,3)}
+ g.fillStyle='#111';g.fillRect(-5,-3,2,3);g.fillRect(3,-3,2,3);
+ if(k==='chick'||k==='owl'||k==='peng'){g.fillStyle='#f39a2b';g.beginPath();g.moveTo(-2,1);g.lineTo(2,1);g.lineTo(0,4);g.fill()}
+ g.restore()}
+function shade(h,a){const n=parseInt(h.slice(1),16);let r=(n>>16)+a,g=(n>>8&255)+a,b=(n&255)+a;r=Math.max(0,Math.min(255,r));g=Math.max(0,Math.min(255,g));b=Math.max(0,Math.min(255,b));return'#'+((r<<16)|(g<<8)|b).toString(16).padStart(6,'0')}
+function hut(X,Y,w,col,roof,label,screens){x.fillStyle='rgba(0,0,0,.25)';x.beginPath();x.ellipse(X,Y+24,w*.62,10,0,0,7);x.fill();
+ x.fillStyle=col;x.fillRect(X-w/2,Y-6,w,28);x.fillStyle=shade(col,-30);x.fillRect(X-w/2,Y+18,w,4);
+ x.fillStyle=roof;x.beginPath();x.moveTo(X-w/2-8,Y-4);x.lineTo(X,Y-30);x.lineTo(X+w/2+8,Y-4);x.fill();
+ for(let i=0;i<(screens||1);i++){const sx=X-((screens||1)-1)*9+i*18-7;x.fillStyle='#0c2033';x.fillRect(sx,Y+2,14,10);x.fillStyle=`rgba(110,220,255,${.5+.3*Math.sin(T/10+i)})`;x.fillRect(sx+2,Y+4,10,6)}
+ x.font='bold 11px system-ui';const tw=x.measureText(label).width+12;x.fillStyle='#fff6e0';x.fillRect(X-tw/2,Y-50,tw,16);x.strokeStyle='#8a6a3a';x.strokeRect(X-tw/2,Y-50,tw,16);x.fillStyle='#4a3216';x.textAlign='center';x.fillText(label,X,Y-38)}
+function palm(X,Y){x.strokeStyle='#8a5a2b';x.lineWidth=5;x.beginPath();x.moveTo(X,Y);x.quadraticCurveTo(X+6,Y-22,X+2,Y-44);x.stroke();x.fillStyle='#2f9e5a';for(let i=0;i<5;i++){x.save();x.translate(X+2,Y-44);x.rotate(i*1.25+Math.sin(T/40)*.05);x.beginPath();x.ellipse(14,0,16,5,0,0,7);x.fill();x.restore()}}
+function bubble(X,Y,c){let txt=null,bg='#fff',fg='#111';if(c.state==='working'){txt='…'}else if(c.state==='error'){txt='×';bg='#e5484d';fg='#fff'}else if(c.state==='needs'){txt='!';bg='#F2620F';fg='#fff'}else if(c.state==='done'){txt='✓';bg='#3fb37f';fg='#fff'}
+ if(!txt)return;x.fillStyle=bg;x.beginPath();x.roundRect?x.roundRect(X-10,Y-34,20,15,6):x.rect(X-10,Y-34,20,15);x.fill();x.fillStyle=fg;x.font='bold 11px system-ui';x.textAlign='center';x.fillText(txt,X,Y-23)}
+function draw(){T++;const night=sky()==='night';
+ const g=x.createLinearGradient(0,0,0,540);g.addColorStop(0,night?'#0a1f3a':'#2a8fc4');g.addColorStop(1,night?'#06223a':'#1a6fa0');x.fillStyle=g;x.fillRect(0,0,960,540);
+ x.strokeStyle=night?'rgba(120,180,255,.12)':'rgba(255,255,255,.18)';x.lineWidth=2;for(let i=0;i<14;i++){const y=30+i*38,o=(T*0.4+i*40)%120;x.beginPath();for(let X=-120+o;X<980;X+=60){x.moveTo(X,y);x.quadraticCurveTo(X+15,y-5,X+30,y)}x.stroke()}
+ if(night){x.fillStyle='rgba(255,255,255,.7)';for(let i=0;i<30;i++){x.fillRect((i*137)%960,(i*61)%110,2,2)}x.fillStyle='#f4ecd0';x.beginPath();x.arc(880,52,16,0,7);x.fill()}else{x.fillStyle='#ffe58a';x.beginPath();x.arc(880,52,20,0,7);x.fill()}
+ // lighthouse far
+ x.fillStyle='#e9e2d0';x.fillRect(40,60,10,34);x.fillStyle='#d24b3f';x.fillRect(40,70,10,6);x.fillRect(40,84,10,6);if(night){x.fillStyle=`rgba(255,240,170,${.25+.2*Math.sin(T/15)})`;x.beginPath();x.moveTo(45,62);x.lineTo(140,40);x.lineTo(140,84);x.fill()}
+ // island
+ x.fillStyle='#e9d39a';x.beginPath();x.ellipse(480,312,402,198,0,0,7);x.fill();x.fillStyle='#4fb36b';x.beginPath();x.ellipse(480,296,366,170,0,0,7);x.fill();
+ x.fillStyle='#e9d39a';x.beginPath();x.ellipse(560,430,150,46,0,0,7);x.fill();
+ // pier
+ x.fillStyle='#8a5a2b';x.fillRect(760,418,140,14);for(let i=0;i<7;i++){x.fillStyle='#6d4521';x.fillRect(768+i*20,430,4,22)}
+ // pool
+ x.fillStyle='#d9e6f0';x.fillRect(282,388,100,48);x.fillStyle='#4fc3f7';x.fillRect(288,394,88,36);x.fillStyle='rgba(255,255,255,.35)';x.fillRect(296+(T%40),402,20,2);
+ // lounger + lounge
+ x.fillStyle='#f28b6b';x.fillRect(384,430,34,10);x.fillStyle='#ffd166';x.fillRect(626,446,62,14);x.fillStyle='#ef476f';x.fillRect(626,438,62,8);
+ // volleyball net + score
+ x.fillStyle='#fff';x.fillRect(559,384,3,28);x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=1;x.strokeRect(540,384,40,9);
+ x.fillStyle='#0b1220cc';x.fillRect(612,372,82,18);x.fillStyle='#fff';x.font='bold 11px system-ui';x.textAlign='center';x.fillText(`Volley ${vb.a} - ${vb.b}`,653,385);
+ palm(150,330);palm(820,270);palm(560,150);palm(380,170);
+ hut(SPOTS.cmd.x,SPOTS.cmd.y,86,'#f0d9a8','#c0563a','Command Hut',2);
+ hut(SPOTS.edit.x,SPOTS.edit.y,86,'#d9c0f0','#6a4fb0','Edit Bay',2);
+ hut(SPOTS.write.x,SPOTS.write.y,86,'#c8eadb','#2f8a5a',"Writers' Hut",2);
+ hut(SPOTS.cover.x,SPOTS.cover.y,70,'#ffe0c2','#d47a2a','Cover Corner',1);
+ hut(SPOTS.qa.x,SPOTS.qa.y,70,'#ffd0d0','#b83a3a','Check Desk',1);
+ hut(SPOTS.cal.x,SPOTS.cal.y,70,'#cfe4ff','#2f6fb0','Calendar Tower',1);
+ x.font='bold 11px system-ui';x.fillStyle='#fff6e0';x.fillRect(756,396,40,16);x.fillStyle='#4a3216';x.textAlign='center';x.fillText('Pier',776,408);
+ // bottles
+ bottles.forEach(b=>{b.t+=RM?1:0.008;const p=Math.min(1,b.t),X=960-(960-790)*p+Math.sin(T/10)*3,Y=470-40*p+Math.sin(T/8)*3;x.save();x.translate(X,Y);x.rotate(-.5);x.fillStyle='rgba(190,240,220,.9)';x.fillRect(-9,-4,18,8);x.fillStyle='#8a5a2b';x.fillRect(9,-2,4,4);x.fillStyle='#fff';x.fillRect(-5,-2,8,4);x.restore()});
+ bottles=bottles.filter(b=>b.t<1.2);
+ // crew
+ const idleSp={};CREW.forEach(c=>{const dx=c.tx-c.x,dy=c.ty-c.y,d=Math.hypot(dx,dy);const v=RM?d:Math.min(d,2.2);if(d>0.5){c.x+=dx/d*v;c.y+=dy/d*v}});
+ // games
+ const atVB=CREW.filter(c=>!c.at&&(c.idle==='vb1'||c.idle==='vb2')&&Math.hypot(c.x-c.tx,c.y-c.ty)<2);
+ if(atVB.length===2){vb.ball+=RM?0:0.02*vb.dir;if(vb.ball>1||vb.ball<0){vb.dir*=-1;vb.ball=Math.max(0,Math.min(1,vb.ball));if(Math.random()<.18){vb.dir>0?vb.b++:vb.a++}}
+  const bx=520+80*vb.ball,by=392-Math.sin(vb.ball*Math.PI)*46;x.fillStyle='#fff';x.beginPath();x.arc(bx,by,4,0,7);x.fill();x.strokeStyle='#f2620f';x.stroke()}
+ CREW.slice().sort((a,b)=>a.y-b.y).forEach(c=>{let X=c.x,Y=c.y;const home=!c.at&&Math.hypot(c.x-c.tx,c.y-c.ty)<2;
+  if(home&&c.idle==='surf'){Y+=Math.sin(T/14)*4;X+=Math.sin(T/30)*20;x.fillStyle='#ffd166';x.beginPath();x.ellipse(X,Y+10,18,4,0,0,7);x.fill();if(T%600===0){surfN++}}
+  if(home&&c.idle==='pool'){x.fillStyle='#ff6b9a';x.beginPath();x.arc(X,Y+4,11,0,7);x.fill();x.fillStyle='#4fc3f7';x.beginPath();x.arc(X,Y+4,6,0,7);x.fill();Y+=Math.sin(T/20)*2}
+  if(home&&c.idle==='fish'){x.strokeStyle='#ddd';x.lineWidth=1;x.beginPath();x.moveTo(X+8,Y-10);x.lineTo(X+30,Y-24);x.lineTo(X+40,Y+20);x.stroke();x.fillStyle='#e5484d';x.beginPath();x.arc(X+40,Y+20+Math.sin(T/10)*2,3,0,7);x.fill();if(T%480===240){fishN++}}
+  if(home&&(c.idle==='vb1'||c.idle==='vb2'))Y-=Math.abs(Math.sin(T/12+(c.idle==='vb2'?1.5:0)))*6;
+  x.fillStyle='rgba(0,0,0,.25)';x.beginPath();x.ellipse(c.x,c.y+11,10,3,0,0,7);x.fill();
+  drawCreature(x,c,X,Y,T);bubble(X,Y,c);
+  x.font='10px system-ui';x.textAlign='center';x.fillStyle='rgba(11,18,32,.75)';const lbl=c.name;const w=x.measureText(lbl).width+8;x.fillRect(X-w/2,Y+14,w,13);x.fillStyle='#fff';x.fillText(lbl,X,Y+24)});
+ x.fillStyle='#0b1220cc';x.fillRect(820,488,128,18);x.fillStyle='#fff';x.font='bold 11px system-ui';x.textAlign='center';x.fillText('Huling isda: '+fishN,884,501);
+ if(!RM||T%30===0)requestAnimationFrame(draw);else setTimeout(()=>requestAnimationFrame(draw),500)}
+cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect(),X=(e.clientX-r.left)*960/r.width,Y=(e.clientY-r.top)*540/r.height;const c=CREW.find(c=>Math.hypot(c.x-X,c.y-Y)<16);if(c)toast(`${c.name} (${c.role}): "${c.last}"`)});
+
+/* ---------- views ---------- */
+function view(p){$('#pipe').style.display=p?'block':'none';$('#vIsl').classList.toggle('act',!p);$('#vPipe').classList.toggle('act',p);$('#tag').textContent=p?'Drag para ilipat ang nodes · Tidy up para ayusin':'I-drag ang video kahit saan sa page · lulutang siya papunta sa Pier';if(p){tidy();wires()}}
+$('#vIsl').onclick=()=>view(false);$('#vPipe').onclick=()=>view(true);$('#tidy').onclick=tidy;
+addEventListener('resize',()=>{if($('#pipe').style.display==='block')wires()});
+
+/* ---------- LIVE / READ-ONLY ---------- */
+function copyText(t,msg){const done=()=>toast(msg||('Na-copy: '+t+' · i-paste sa Claude Code'));try{navigator.clipboard.writeText(t).then(done,()=>fb())}catch(e){fb()}
+ function fb(){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');done()}catch(e){toast('I-type sa Claude Code: '+t)}a.remove()}}
+async function doCmd(text){if(MODE!=='live'){copyText(text);return}
+ try{const r=await fetch('/api/cmd',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})});const j=await r.json();
+  if(!r.ok){toast(j.error||'May error');return}if(j.mode==='copy'){copyText(j.copy);return}toast('Pinasa sa crew: '+text)}catch(e){toast('Hindi maabot ang START-CREW. Bukas pa ba ang itim na window?')}}
+function upload(file){const p=$('#prog'),b=$('#progB');p.style.display='block';$('#progT').textContent='Uploading '+file.name;b.style.width='0';
+ const xhr=new XMLHttpRequest();xhr.open('POST','/api/upload?name='+encodeURIComponent(file.name));
+ xhr.upload.onprogress=e=>{if(e.lengthComputable)b.style.width=(e.loaded/e.total*100)+'%'};
+ xhr.onload=()=>{p.style.display='none';let j={};try{j=JSON.parse(xhr.responseText)}catch(e){}if(xhr.status===200){bottles.push({name:j.saved,t:0});toast('Nasa inbox na: '+j.saved+'. Pindutin ang Run all.')}else toast(j.error||'Hindi na-upload')};
+ xhr.onerror=()=>{p.style.display='none';toast('Hindi na-upload. Bukas pa ba ang START-CREW?')};xhr.send(file)}
+const STEP={inbox:'drop',new:'drop',editing:'edit',edit:'edit',editor:'edit',cover:'thumb',thumbnail:'thumb',caption:'write',captions:'write',writer:'write',affiliate:'aff',qa:'qa',check:'qa','needs you':'needs',needs:'needs',waiting:'needs',scheduled:'sched',schedule:'sched',ready:'post',posted:'post',done:'post'};
+const WHO={drop:['Pier','Pier'],edit:['Editor','Edit Bay'],thumb:['Thumbnail','Cover Corner'],write:['Writer',"Writers' Hut"],aff:['Writer',"Writers' Hut"],qa:['QA','Check Desk'],needs:['You','Needs you'],sched:['Scheduler','Calendar Tower'],post:['Posting helper','ready folder']};
+const seen=new Set();let firstLoad=true,lastNeeds=0;
+function loadData(){return new Promise(ok=>{const s=document.createElement('script');s.src='crew-data.js?t='+Date.now();s.onload=()=>{s.remove();ok()};s.onerror=()=>{s.remove();ok()};document.head.appendChild(s)})}
+function txt(v){return v==null?'':String(v)}
+function applyData(){const D=window.CREW||{};
+ (D.crew||[]).forEach(dc=>{const role=txt(dc.role||dc.job).toLowerCase();const c=CREW.find(x=>role.includes(x.role.toLowerCase()));if(!c)return;
+  if(dc.name)c.name=txt(dc.name).split(/ [-–(]/)[0].trim().slice(0,14)||c.name;c.last=txt(dc.last||dc.lastJob||dc.last_job||c.last);
+  const st=txt(dc.status||'idle').toLowerCase();if(st!==c.raw){c.raw=st;if(st==='working'||st==='needs'||st==='error')goWork(c,c.home,st);else goIdle(c,st==='done'?'done':'idle')}});
+ affiliate=!!D.affiliate;$('#aff').textContent='Affiliate: '+(affiliate?'on':'off');
+ items=(D.pipeline||[]).map((p,i)=>{const step=STEP[txt(p.step).toLowerCase()]||'drop';const st=step==='needs'?'needs':(step==='sched'||step==='post')?'done':step==='drop'?'new':'working';
+  return {id:'p'+i,name:txt(p.title||p.name||p.file||'video'),step,status:st,size:txt(p.size||'MEDIUM').toUpperCase(),member:txt(p.member||WHO[step][0]),spot:WHO[step][1],note:txt(p.when||p.note),hand:txt(p.hand)}});
+ (D.needs||[]).forEach((n,i)=>{const t=txt(n.title||n.name||'item');if(!items.some(x=>x.name===t&&x.status==='needs'))items.push({id:'n'+i,name:t,step:'needs',status:'needs',size:txt(n.size||'LIGHT').toUpperCase(),member:txt(n.who||'Writer'),spot:'Needs you',note:txt(n.caption)})});
+ asks=(D.asks||[]).map(a=>({q:txt(a.q||a.question||a),who:txt(a.who||'Crew')}));
+ const L=(D.log||[]);outputs=L.slice(-8).map(l=>({t:txt(l.what||l.text||l.msg||l),who:txt(l.who)}));
+ (firstLoad?L.slice(-10):L).forEach(l=>{const k=txt(l.time)+txt(l.who)+txt(l.what||l.text||l.msg||l);if(!seen.has(k)){seen.add(k);log(txt(l.who||'Crew'),txt(l.what||l.text||l.msg||l))}});
+ const n=items.filter(i=>i.status==='needs').length;if(!firstLoad&&n>lastNeeds)notify('May naghihintay sa approval mo');lastNeeds=n;firstLoad=false;renderBoard()}
+function onEvent(m){const t=m.text||'';
+ if(m.type==='drop')log('Pier',t);else if(m.type==='queued')log('You',t);else if(m.type==='start'){log('Claude','Sinimulan: '+t);$('#runAll').textContent='Working…'}
+ else if(m.type==='out')log('Claude',t.length>220?t.slice(0,220)+'…':t);else if(m.type==='warn')log('Claude',t.slice(0,200));
+ else if(m.type==='done'){log('Claude','Tapos: '+t);$('#runAll').textContent='▶ Run all'}
+ else if(m.type==='error'){log('Error',t);toast(t.slice(0,140));$('#runAll').textContent='▶ Run all'}
+ else if(m.type==='copy'){log('Server',t);toast('Hindi kaya sa background dito. Pindutin ulit ang utos para ma-copy, tapos i-paste sa Claude Code.');$('#runAll').textContent='▶ Run all'}}
+function demoStart(){addItem('sample-hook-test.mp4',{step:'needs',status:'needs',member:'QA',spot:'Check Desk',size:'LIGHT'});outputs.push({t:'sample-hook-test: first edit + cover + 3 captions',who:'Writer'});log('Producer','Studio bukas (preview). May 1 sample sa Needs you.');renderBoard()}
+async function boot(){
+ if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){try{const j=await (await fetch('/api/ping',{cache:'no-store'})).json();if(j.live)MODE='live'}catch(e){}}
+ if(location.protocol!=='https:'||MODE==='live')await loadData();
+ if(MODE!=='live'&&window.CREW)MODE='readonly';
+ if(MODE==='demo'){demoStart();return}
+ asks=[];items=[];outputs=[];$('#addSample').style.display='none';$('#aff').style.display='none';
+ $('#modeChip').textContent=MODE==='live'?'LIVE · nasa PC mo · walang kusang nagpo-post':'READ-ONLY · buksan ang START-CREW para sa drag at Run all';
+ $('#cmdLbl').textContent=MODE==='live'?'Utos sa crew (si Claude sa PC mo ang gagawa)':'Utos sa crew (ico-copy ko, i-paste mo sa Claude Code)';
+ $('#foot').textContent=MODE==='live'?'Gumagana lang habang bukas ang START-CREW window at ang PC. Ikaw pa rin ang mag-a-approve at pipindot ng Schedule. Nothing posts by itself.':'Updates when Claude works. Nothing posts by itself.';
+ applyData();setInterval(async()=>{await loadData();applyData()},3000);
+ if(MODE==='live'){const es=new EventSource('/api/events');es.onmessage=e=>{try{onEvent(JSON.parse(e.data))}catch(x){}}}
+}
+draw();dotLoop();boot();
+})();
+</script></body></html>

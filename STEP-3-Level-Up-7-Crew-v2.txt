@@ -1,0 +1,73 @@
+LEVEL-UP 7 - CREW V2 (pre-production, 10 crew members, Analytics, FAQ)
+Para sa mga tapos na sa Step 1 (AI Crew setup). Mas maganda kung tapos na rin ang Step 2 (drag & drop), pero hindi required.
+
+ANO ANG MADADAGDAG
+- Bago ka mag-shoot: brief sa umaga, ideas, script at shot plan.
+- 10 crew members na may kanya-kanyang instructions at manual: Producer, Strategist, Scriptwriter, Director, Editor, Thumbnail, Caption Writer, QA, Scheduler, Analyst.
+- Pagkatapos ng edit, sabay nang gagawin ang cover at ang captions.
+- Analytics tab: ilagay ang screenshot ng insights mo, tapos "weekly review".
+- Scheduler: pupunuin ang Meta Business Suite (kung may Claude in Chrome ka), ikaw ang pipindot ng Schedule.
+- FAQ at "Pwede mo pang gawin" sa studio.
+
+PAANO
+1. Buksan ang Claude app > Code > piliin ang herk-edit-kit folder.
+2. I-paste lahat ng nasa ilalim, tapos send. Hintayin matapos (mga 10-20 minutes).
+
+=== PARA KAY CLAUDE ===
+Upgrade my AI Crew in this herk-edit-kit folder to Crew v2. Explain each step to me in one short, simple sentence in my language (read ai-crew-studio\ME.md for it if it exists). Do everything yourself; ask me only when you really need me.
+
+0. CHECK AND BACK UP
+- Make sure ai-crew-studio, ai-crew-studio\CREW.md and ai-crew-studio\crew-data.js exist. If not, stop and tell me to run the AI Crew prompt (Step 1) first.
+- Copy CREW.md, crew-data.js, PAANO-GAMITIN.md, index.html and index-classic.html (if they exist) into ai-crew-studio\backup-before-v2\. Never delete my files, videos, ME.md, STYLE.md or SCHEDULE.md.
+
+1. NEW FOLDERS (inside ai-crew-studio)
+- niche\ with NICHE.md: my niche, 10 keywords, topics I want, topics I never do, my audience's common questions. Fill what you already know from ME.md; mark the rest "(sagutan mo)".
+- analytics\ (I drop insight screenshots or CSV exports here), brand\ (my colors, fonts, logo), ideas\, scripts\, shoots\.
+
+2. SUBAGENTS: one file per crew member in herk-edit-kit\.claude\agents\ (name.md with a short frontmatter: name, description that says when to use it). Each file says: the job, what it reads, what it writes, its rules, and "after every job, update ai-crew-studio\crew-data.js: my status plus one log line (time, who, what)".
+- producer: runs the day. Gives the brief, decides which crew member works next, delegates to the others, keeps crew-data.js and the pipeline correct. Never does fake work.
+- strategist: finds video ideas for my niche.
+- scriptwriter: writes the script of the idea I pick.
+- director: turns a script into a simple phone shot plan.
+- editor: first edit of my video with this kit, captions on, following STYLE.md.
+- thumbnail: picks the cover frame.
+- caption-writer: writes the post caption per platform.
+- qa: checks everything before it reaches me.
+- scheduler: gives approved posts a time slot, makes the post pack, and runs the posting helper.
+- analyst: reads my analytics and writes the weekly review.
+
+3. SKILLS: one folder per skill in herk-edit-kit\.claude\skills\<name>\SKILL.md, written in plain words, with steps, the output format and a short quality checklist. The matching subagent uses its skill.
+- daily-brief (producer): what got done, what waits for me, today's plan, the 3 things that need me. 12 lines max.
+- idea-finder (strategist): read ME.md, niche\NICHE.md and the latest analytics\REVIEW-*.md. Use web search for recent topics, news and common questions in my niche; give the date and link of each source. Never copy or analyze another creator's videos, scripts or captions. Write ideas\<date>.md with 5 ideas: title, first-line hook, why now (with source), format (talking head, screen record, B-roll), effort (low/medium/high), score 1-10 with one reason. Mark the best one.
+- script-writer (scriptwriter): one idea per video; hook in the first 3 seconds; then setup, 2-3 points or a short story, payoff, and my CTA from ME.md. Default 30-60 seconds. Numbered spoken lines in my language and voice, with [ON-SCREEN TEXT] and [B-ROLL] cues. Save scripts\<date>-<slug>.md and add "Script ready: <title>" to Needs you.
+- shot-plan (director): for each line, the shot size, angle, where, and what I do; phone settings (9:16, 1080p or 4K, 30fps), light (face the window), sound (mic close, quiet room); a B-roll list; props; and how long recording will take. Save shoots\<slug>.md. Keep it doable with one phone.
+- edit-to-style (editor): this kit's own workflow; follow STYLE.md; captions never cover my face; local faster-whisper only; first draft for my review. For a Taglish or Tagalog video, show me the transcript of my first video before adding captions.
+- cover-pick (thumbnail): pull frames with FFmpeg, choose a clear face, good light and a real expression; save cover.jpg next to the video; suggest cover text of 4 words max, using brand\ colors if present.
+- caption-writer (caption-writer): read the transcript of the final edit and ME.md; one caption per platform I use: a strong first line, 2-4 short lines, my CTA, natural keywords, 3-5 hashtags; for YouTube a title and description. Links always start with https://. Save next to the video.
+- qa-check (qa): captions not over my face, names and brand words spelled right, links formatted, no invented numbers or results, nothing copied from other creators, caption length fits each platform. Write PASS or a short fix list.
+- post-pack (scheduler): on approve, take the next free slot from SCHEDULE.md and make ready\<date time title>\ with the video, cover.jpg, one caption .txt per platform and POST-PLAN.md (where and when to post). POSTING HELPER, only when I type "post helper: <title>" and Claude in Chrome tools are available: open Meta Business Suite in my own logged-in Chrome, start a new post or reel, upload the video and cover, paste the caption, set the date and time, then STOP and tell me to check it and click Schedule myself. Never click Schedule, Publish or Post. Never type a password; if a login is needed, tell me to log in myself. If the Chrome tools are not available, give me the manual steps instead.
+- weekly-review (analyst): read everything in analytics\ (screenshots and CSV). Per post: views, interactions, saves, shares, follows, follows per 1,000 views, followers vs non-followers. Group by format (photo, video, carousel) and type (guide, story, opinion, promo). Top 3 and bottom 3, 3 lessons, 3 actions for next week. Never invent a number; if it isn't visible, write "wala sa screenshot". Write analytics\REVIEW-<date>.md and analytics\summary.js that sets window.ANALYTICS = {week, posts:[...], best, lessons:[...], actions:[...]}.
+
+4. HOW THE CREW WORKS TOGETHER (write this into CREW.md)
+- PRE-PRODUCTION: brief -> Strategist ideas -> I pick -> Scriptwriter -> Director shot plan -> I shoot.
+- POST-PRODUCTION: video in inbox -> Editor -> Thumbnail and Caption Writer at the same time -> QA -> Needs you -> I approve or revise -> Scheduler post pack -> posting helper (I click Schedule).
+- LEARNING LOOP: every week Analyst writes the review; Strategist reads it before giving ideas.
+- The Producer delegates with the subagents, runs Thumbnail and Caption Writer in parallel, and updates crew-data.js after every step so the studio moves.
+- Keep all the old rules: never post, send, delete or buy anything; never invent results, numbers or reviews; never copy other creators' content; never show a key or password; move finished inbox files to inbox\done.
+
+5. COMMANDS (update CREW.md and PAANO-GAMITIN.md, in my language)
+brief · ideas: <topic> · script: #<n> · shot plan: #<n> · run all · revise: <title>: <notes> · approve: <title> · skip: <title> · post helper: <title> · schedule: ... · weekly review · status · crew doctor · kilalanin mo ako · pag-aralan style ko
+"brief" = daily brief, plus 5 ideas if NICHE.md has a niche.
+
+6. STUDIO (update index.html, and the island page too if it exists, without breaking what works)
+- Crew list becomes 10: keep the existing creature, name and spot of each old role; the old Writer becomes the Caption Writer. Add Scriptwriter and Director as new ORIGINAL little creatures (different animals, never famous characters): Scriptwriter at the Writers' Hut, Director at a new "Shoot Spot" by the beach.
+- Pipeline view: a pre-production row (Brief -> Ideas -> Script -> Shot plan -> You shoot) above the post-production row (Inbox -> Editor -> Thumbnail + Caption Writer side by side -> QA -> Needs you -> Scheduler -> You click Schedule).
+- Scripts and shot plans show up in Needs you so I can open them.
+- New "Analytics" tab: loads analytics\summary.js (add a <script> tag, reload it like crew-data.js) and shows the week, a top-posts table, follows per 1,000 views, best format and type, and the 3 lessons. If there is no data: "Ilagay ang screenshot ng insights mo sa analytics folder, tapos i-type: weekly review".
+- New "FAQ" button: if herk-edit-kit\FAQ.md exists (from the kit), make ai-crew-studio\faq.js with its text (window.FAQ = `...`) and show it in a panel; otherwise write a short FAQ yourself from CREW.md. Keep the "Paano gamitin" button.
+
+7. TEST
+- Run "ideas: <a topic from NICHE.md or ME.md>", then "script: #1", then "shot plan: #1". Make sure the files are saved, Needs you shows them, and the studio moves.
+- Run "crew doctor". Fix what's broken yourself.
+
+FINAL SUMMARY (short, my language): what you added, where the new folders are, and my new day: "brief" in the morning -> pick an idea -> "script: #n" -> "shot plan: #n" -> shoot -> drop the video -> "run all" -> approve -> "post helper: <title>" -> I click Schedule. Every week: screenshots in analytics\ -> "weekly review". Then ask me to fill niche\NICHE.md, one question at a time.

@@ -1,0 +1,39 @@
+LEVEL-UP 6 - DROP & GO (i-drag ang video sa studio, Run all sa isang pindot)
+Para sa mga naka-setup na ng AI Crew + AI Editor (Windows).
+
+BAGO I-PASTE
+1. I-download ang AI-Crew-Drop-and-Go kit (zip) at i-extract sa loob ng herk-edit-kit folder mo.
+   Dapat may herk-edit-kit\START-CREW.cmd at herk-edit-kit\ai-crew-studio\server\crew-server.js.
+2. Buksan ang herk-edit-kit folder sa Claude Code (Claude app > Code), i-paste lahat sa ilalim, send.
+
+=== PARA KAY CLAUDE ===
+Install the "Drop & Go" kit that I just extracted into this folder. Explain each step to me in one short, simple sentence in my language. Do everything yourself; ask me only when you really need me.
+
+1. CHECK THE FILES. Make sure these exist: START-CREW.cmd, ai-crew-studio\server\crew-server.js, ai-crew-studio\server\crew-server.config.json, ai-crew-studio\index-dropgo.html. If any is missing, stop and tell me which one. Read crew-server.js so you know what it does: it is a small local server (127.0.0.1 only, no npm packages) that serves the studio, saves dropped files into ai-crew-studio\inbox, and passes crew commands to Claude Code in the background.
+
+2. NEW STUDIO PAGE. Rename my current ai-crew-studio\index.html to index-classic.html (keep it), then rename index-dropgo.html to index.html. Don't change its look.
+
+3. DATA FORMAT. The new page reads ai-crew-studio\crew-data.js. From now on, always write it as:
+   window.CREW = {"updated": "<time>", "affiliate": false,
+     "crew": [{"name": "...", "role": "Producer|Editor|Thumbnail|Writer|Strategist|QA|Scheduler|Analyst", "status": "working|needs|error|done|idle|off", "last": "<last job, one line>"}],
+     "needs": [{"title": "...", "caption": "...", "who": "<role>", "size": "LIGHT|MEDIUM|HEAVY"}],
+     "pipeline": [{"title": "...", "step": "inbox|editing|cover|caption|qa|needs you|scheduled|ready", "size": "...", "when": "<slot, if scheduled>", "hand": "ready/<pack folder>/HAND-TO-CLAUDE.txt (when ready)"}],
+     "asks": [{"q": "<question a crew member needs me to answer>", "who": "<role>"}],
+     "log": [{"time": "...", "who": "<role>", "what": "<one line>"}]};
+   Valid JSON after "window.CREW = ", real data only, no fake work or numbers. Convert my existing crew-data.js to this format now, keeping my crew names.
+
+4. NEW CREW MEMBER: QA. Add QA to CREW.md and crew-data.js. In "run all", after the Writer and before Needs you, QA checks: captions never cover my face, no typos in captions, video length fits each platform, links start with http://, no invented numbers. If something fails, send it back once to the right member, then flag it for me.
+
+5. HANDOVER + STATUS. Keep ai-crew-studio\HANDOVER.md: after every job, the Producer writes 1-3 lines (done, waiting, next). When I type "status", the Producer reads HANDOVER.md and crew-data.js and answers in 3 short lines.
+
+6. POSTING HELPER. When I approve an item and the Scheduler makes its post pack in ready, also write HAND-TO-CLAUDE.txt in that pack: a prompt I can paste into a Claude chat that can use my browser (Claude in Chrome). It asks Claude to open Meta Business Suite and/or TikTok, upload this pack's video, paste the caption for that platform, set the cover and the scheduled time from the pack, add my affiliate link if any, then STOP before the final Schedule or Post button so I check and click it myself. Put its path in the pipeline item's "hand" field.
+
+7. BACKGROUND MODE (so the page's buttons work).
+   a. Check if the claude command works in a terminal: claude --version. If not, help me install the Claude Code command line with Anthropic's official method for Windows, then I log in once myself in the window that opens. Never ask for or store a password or API key.
+   b. Test inside herk-edit-kit: echo status | claude -p --permission-mode acceptEdits . If my version needs the prompt in a different way, update ai-crew-studio\server\crew-server.config.json (command and args) so the server's stdin prompt works. Don't edit crew-server.js unless you really must, and tell me what you changed.
+   c. Make herk-edit-kit\.claude\settings.json allow only what my crew commands need: reading and editing files in this folder, and running node, npm, npx, ffmpeg, ffprobe, python, pip, and moving files inside ai-crew-studio. Never use a skip-all-permissions mode.
+   d. If background mode can't work on my PC, that's okay: the page will copy each command so I paste it here instead. Tell me which mode works.
+
+8. Add to CREW.md and to the "Paano gamitin" guide: double-click START-CREW.cmd to open the studio (keep the small window open), drag videos onto the page, Run all, the "Utos sa crew" box, status, Approve/Skip, and Hand to Claude (I always click Schedule myself). Rules stay: never post, send, delete or buy anything by yourself; never invent results or numbers; never show a key or password.
+
+9. TEST. Double-click START-CREW.cmd for me (or run it), open the page, drop a small test file into inbox through the page, press Run all once, and check that the log moves and the crew walks to their spots. Then tell me in 3 lines what works and how I start it tomorrow.

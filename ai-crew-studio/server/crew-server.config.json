@@ -1,0 +1,5 @@
+{
+  "command": "claude",
+  "args": ["-p", "--permission-mode", "acceptEdits"],
+  "timeoutMinutes": 90
+}
