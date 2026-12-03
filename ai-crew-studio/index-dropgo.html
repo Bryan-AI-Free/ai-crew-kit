@@ -65,9 +65,11 @@ details.sec.hot{border-color:var(--hot)}details.sec.hot>summary{color:#ffb48a}
 .card .saved{margin-top:6px;word-break:break-all}
 .card a.open{display:inline-block;margin-top:6px;font-size:12.5px;color:#9cc2ff}
 .foot{font-size:12px;color:var(--mute);padding:0 14px 10px}
+#crewDown{display:none;position:sticky;top:0;z-index:90;background:var(--bad);color:#fff;font-size:22px;font-weight:700;line-height:1.4;padding:22px 20px;text-align:center}#crewDown.show{display:block}
 @media(max-width:900px){.tag{display:none}main{grid-template-columns:1fr}aside{order:2}.board{max-height:none}}
 @media(prefers-reduced-motion:reduce){.node{transition:none}.toast{transition:none}}
 </style></head><body>
+<div id="crewDown" role="alert">Hindi tumatakbo ang crew. Isara ang page, i-double-click ang START-CREW.cmd, at buksan ang link na lalabas.</div>
 <header>
  <h1>AI Crew · <b>Drop &amp; Go</b></h1>
  <div class="seg"><button id="vIsl" class="act">Island</button><button id="vPipe">Pipeline</button><button id="vAna">Analytics</button></div>
@@ -419,8 +421,14 @@ function onEvent(m){const t=m.text||'';
  else if(m.type==='error'){crewBusy=false;pending.clear();renderBoard();log('Error',t);toast(t.slice(0,140));$('#runAll').textContent='▶ Run all'}
  else if(m.type==='copy'){crewBusy=false;pending.clear();renderBoard();log('Server',t);toast('Hindi kaya sa background dito. Pindutin ulit ang utos para ma-copy, tapos i-paste sa Claude Code.');$('#runAll').textContent='▶ Run all'}}
 function demoStart(){addItem('sample-hook-test.mp4',{step:'needs',status:'needs',member:'QA',spot:'Check Desk',size:'LIGHT'});outputs.push({t:'sample-hook-test: first edit + cover + 3 captions',who:'Caption Writer'});log('Producer','Studio bukas (preview). May 1 sample sa Needs you.');renderBoard()}
+/* Banner when the crew server is not running: page opened as a file, or /api/ping fails. */
+function crewDown(on){const b=$('#crewDown');if(b)b.classList.toggle('show',!!on)}
+async function pingCrew(){try{const r=await fetch('/api/ping',{cache:'no-store'});const j=await r.json();return !!(r.ok&&j.live)}catch(e){return false}}
 async function boot(){
- if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){try{const j=await (await fetch('/api/ping',{cache:'no-store'})).json();if(j.live)MODE='live'}catch(e){}}
+ const onPC=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+ if(location.protocol==='file:')crewDown(true);
+ if(onPC){if(await pingCrew())MODE='live';else crewDown(true)}
+ if(MODE==='live'){if('serviceWorker' in navigator)navigator.serviceWorker.register('/crew-sw.js').catch(()=>{});setInterval(async()=>crewDown(!(await pingCrew())),4000)}
  if(location.protocol!=='https:'||MODE==='live')await loadData();
  if(MODE!=='live'&&window.CREW)MODE='readonly';
  if(MODE==='demo'){demoStart();return}

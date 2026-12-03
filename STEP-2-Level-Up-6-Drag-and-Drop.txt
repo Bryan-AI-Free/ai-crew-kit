@@ -9,9 +9,9 @@ BAGO I-PASTE
 === PARA KAY CLAUDE ===
 Install the "Drop & Go" kit that I just extracted into this folder. Explain each step to me in one short, simple sentence in my language. Do everything yourself; ask me only when you really need me.
 
-1. CHECK THE FILES. Make sure these exist: START-CREW.cmd, ai-crew-studio\server\crew-server.js, ai-crew-studio\server\crew-server.config.json, ai-crew-studio\index-dropgo.html. If any is missing, stop and tell me which one. Read crew-server.js so you know what it does: it is a small local server (127.0.0.1 only, no npm packages) that serves the studio, saves dropped files into ai-crew-studio\inbox, and passes crew commands to Claude Code in the background.
+1. CHECK THE FILES. Make sure these exist: START-CREW.cmd, ai-crew-studio\server\crew-server.js, ai-crew-studio\server\crew-server.config.json, ai-crew-studio\index-dropgo.html. If index-dropgo.html is missing but ai-crew-studio\index.html is already the island page (its <title> contains "Drop & Go"), that is fine: setup already renamed it. If anything else is missing, stop and tell me which one. Read crew-server.js so you know what it does: it is a small local server (127.0.0.1 only, no npm packages) that serves the studio, saves dropped files into ai-crew-studio\inbox, and passes crew commands to Claude Code in the background.
 
-2. NEW STUDIO PAGE. Rename my current ai-crew-studio\index.html to index-classic.html (keep it), then rename index-dropgo.html to index.html. Don't change its look.
+2. NEW STUDIO PAGE. If ai-crew-studio\index.html is already the island page (its <title> contains "Drop & Go"), skip this step. Otherwise rename my current ai-crew-studio\index.html to index-classic.html (keep it; if index-classic.html already exists, use index-classic-2.html), then rename index-dropgo.html to index.html. Don't change its look. Check at the end: index.html is the island page.
 
 3. DATA FORMAT. The new page reads ai-crew-studio\crew-data.js. From now on, always write it as:
    window.CREW = {"updated": "<time>", "affiliate": false,

@@ -37,7 +37,8 @@ function emit(type, data) {
   const msg = `data: ${JSON.stringify({ type, text: String(data), t: stamp() })}\n\n`;
   for (const res of clients) { try { res.write(msg); } catch (e) { clients.delete(res); } }
 }
-function status() { return { mode, running: !!job, current: job ? job.prompt : null, queue: queue.slice(), port }; }
+// "studio" lets a second START-CREW see that this folder already has a running server (see findRunning).
+function status() { return { mode, running: !!job, current: job ? job.prompt : null, queue: queue.slice(), port, studio: STUDIO }; }
 
 function runNext() {
   if (job || !queue.length) return;
@@ -96,9 +97,36 @@ function readBody(req, max) {
 // Crew v2: added brief, weekly review, ideas/script/shot plan/post helper, and the Scriptwriter, Director and Caption Writer roles.
 const ALLOWED_CMD = /^(run all|check inbox|status|brief|daily brief|weekly review|crew doctor|crew on|(approve|skip|revise|schedule|ideas|script|shot plan|post helper|transcript ok|transcript):\s?.{1,400}|(Producer|Strategist|Scriptwriter|Director|Caption Writer|Writer|Editor|Thumbnail|QA|Scheduler|Analyst|Community|Scout):\s?.{1,800})$/is;
 
+// The island page has "Drop & Go" in its title and calls /api/ping; the classic page from Step 1 has neither.
+function isIsland(file) {
+  try { const s = fs.readFileSync(file, 'utf8'); return /Drop (&amp;|&) Go/.test(s) || s.includes('/api/ping'); } catch (e) { return false; }
+}
+// Backup for a skipped Step 2 rename: "/" gets the island page even if index.html is still the classic one.
+function homePage() {
+  const drop = path.join(STUDIO, 'index-dropgo.html');
+  if (fs.existsSync(drop) && !isIsland(path.join(STUDIO, 'index.html'))) return '/index-dropgo.html';
+  return '/index.html';
+}
+
+// Service worker for the island page: when this server is closed and the page is refreshed, the browser
+// shows this short Taglish note instead of its own "can't reach" error. It only answers page loads that fail.
+const DOWN_PAGE = '<!DOCTYPE html><html lang="tl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI Crew · hindi tumatakbo</title></head>' +
+  '<body style="margin:0;background:#0b1220;color:#eaf0f7;font:16px/1.5 system-ui,sans-serif">' +
+  '<div role="alert" style="background:#e5484d;color:#fff;font-size:24px;font-weight:700;padding:28px 24px;text-align:center">Hindi tumatakbo ang crew. Isara ang page, i-double-click ang START-CREW.cmd, at buksan ang link na lalabas.</div>' +
+  '<p style="text-align:center;margin:24px"><button onclick="location.reload()" style="font:inherit;padding:10px 18px;border-radius:10px;border:1px solid #24304a;background:#121a2b;color:#eaf0f7;cursor:pointer">Subukan ulit</button></p></body></html>';
+const CREW_SW = `'use strict';
+const DOWN = ${JSON.stringify(DOWN_PAGE)};
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+self.addEventListener('fetch', e => {
+  if (e.request.mode !== 'navigate') return;
+  e.respondWith(fetch(e.request).catch(() => new Response(DOWN, { headers: { 'Content-Type': 'text/html; charset=utf-8' } })));
+});
+`;
+
 function serveStatic(req, res, urlPath) {
   let rel = decodeURIComponent(urlPath.split('?')[0]);
-  if (rel === '/' || rel === '') rel = '/index.html';
+  if (rel === '/' || rel === '') rel = homePage();
   const file = path.resolve(STUDIO, '.' + rel);
   if (!file.startsWith(STUDIO + path.sep)) return send(res, 403, 'Forbidden', 'text/plain');
   if (file.startsWith(path.join(STUDIO, 'server') + path.sep)) return send(res, 403, 'Forbidden', 'text/plain');
@@ -122,6 +150,7 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   try {
     if (url.pathname === '/api/ping') return send(res, 200, Object.assign({ ok: true, live: true }, status()));
+    if (url.pathname === '/crew-sw.js') return send(res, 200, CREW_SW, 'text/javascript; charset=utf-8');
     if (url.pathname === '/api/events') {
       res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store', Connection: 'keep-alive' });
       res.write(`data: ${JSON.stringify({ type: 'hello', text: 'Connected', t: stamp() })}\n\n`);
@@ -171,16 +200,62 @@ const server = http.createServer(async (req, res) => {
   } catch (e) { return send(res, 500, { error: e.message }); }
 });
 
+function openBrowser(u) {
+  if (!process.argv.includes('--open')) return;
+  const opener = process.platform === 'win32' ? ['cmd', ['/c', 'start', '', u]] : process.platform === 'darwin' ? ['open', [u]] : ['xdg-open', [u]];
+  try { spawn(opener[0], opener[1], { detached: true, stdio: 'ignore' }).unref(); } catch (e) {}
+}
+
+// One server per studio folder: before listening, ask ports 4747-4767 if a crew server for THIS folder is already up.
+const LAST_PORT = START_PORT + 20;
+function probe(p) {
+  return new Promise(ok => {
+    const req = http.get({ host: '127.0.0.1', port: p, path: '/api/ping', timeout: 1500 }, res => {
+      let s = ''; res.setEncoding('utf8');
+      res.on('data', c => { if (s.length < 20000) s += c; });
+      res.on('end', () => { try { ok(JSON.parse(s)); } catch (e) { ok(null); } });
+    });
+    req.on('timeout', () => req.destroy());
+    req.on('error', () => ok(null));
+  });
+}
+function sameFolder(a) {
+  if (!a || typeof a.studio !== 'string') return false;
+  const x = path.resolve(a.studio), y = STUDIO;
+  return process.platform === 'win32' ? x.toLowerCase() === y.toLowerCase() : x === y;
+}
+async function findRunning(ports) {
+  const answers = await Promise.all(ports.map(probe));
+  const i = answers.findIndex(a => a && a.live && sameFolder(a));
+  return i < 0 ? 0 : ports[i];
+}
+function useRunning(p) {
+  const u = `http://localhost:${p}`;
+  console.log(`\n  Bukas na ang AI Crew para sa folder na ito: ${u}\n  Binuksan ko na lang ulit ang link. Hindi na ako gagawa ng bagong server.\n`);
+  openBrowser(u);
+  setTimeout(() => process.exit(3), 300);   // START-CREW.cmd reads 3 as "already running"
+}
+
 function listen() {
-  server.once('error', e => { if (e.code === 'EADDRINUSE' && port < START_PORT + 20) { port++; listen(); } else { console.error(e.message); process.exit(1); } });
+  server.once('error', async e => {
+    if (e.code !== 'EADDRINUSE') { console.error(e.message); process.exit(1); }
+    const mine = await findRunning([port]);          // two START-CREW at the same moment
+    if (mine) return useRunning(mine);
+    if (port < LAST_PORT) { port++; return listen(); }
+    console.error(`\n  Puno ang ports ${START_PORT}-${LAST_PORT}. Isara ang ibang AI Crew window (o i-restart ang PC), tapos i-double-click ulit ang START-CREW.cmd.\n`);
+    process.exit(1);
+  });
   server.listen(port, '127.0.0.1', () => {
     const u = `http://localhost:${port}`;
     console.log(`\n  AI Crew Studio: ${u}\n  Huwag isara ang window na ito habang gumagana ang crew.\n`);
     fs.writeFileSync(path.join(STUDIO, 'server', 'url.txt'), u);
-    if (process.argv.includes('--open')) {
-      const opener = process.platform === 'win32' ? ['cmd', ['/c', 'start', '', u]] : process.platform === 'darwin' ? ['open', [u]] : ['xdg-open', [u]];
-      try { spawn(opener[0], opener[1], { detached: true, stdio: 'ignore' }).unref(); } catch (e) {}
-    }
+    openBrowser(u);
   });
 }
-listen();
+
+(async () => {
+  const ports = []; for (let p = START_PORT; p <= LAST_PORT; p++) ports.push(p);
+  const running = await findRunning(ports);
+  if (running) return useRunning(running);
+  listen();
+})();

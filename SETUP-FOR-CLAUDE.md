@@ -20,6 +20,7 @@ Follow these steps in order, in the folder the user opened. Explain each step to
 
 ## 3. Step 2: drag & drop kit
 - Copy START-CREW.cmd, README-KIT.txt and the ai-crew-studio\server folder and ai-crew-studio\index-dropgo.html from _crew-download into herk-edit-kit (same paths). Never overwrite the user's crew-data.js, inbox, ME.md, STYLE.md or SCHEDULE.md.
+- Right after copying, switch the studio to the island page yourself (do not wait for the Step 2 file): if ai-crew-studio\index.html exists and its <title> does not contain "Drop & Go", rename it to index-classic.html (if index-classic.html already exists, use index-classic-2.html; never delete it). Then rename ai-crew-studio\index-dropgo.html to index.html. START-CREW opens index.html, so if this is skipped the user sees the old page.
 - Follow "PARA KAY CLAUDE" in STEP-2-Level-Up-6-Drag-and-Drop.txt, inside herk-edit-kit.
 - The studio runs the crew in background mode (`claude -p`), where no approval prompt can appear. So herk-edit-kit\.claude\settings.json must allow the crew's commands, or Run all stops with "blocked". Write it during this step, show the user its exact content in a short list, and ask them to approve the permission prompt. Allow only: reading and editing files inside herk-edit-kit, and Bash for node, npm run, npm test, npx hyperframes, ffmpeg, ffprobe, and python running the kit's own scripts (no pip: installs are done during setup). Never allow Bash(*), deleting files, curl, Invoke-WebRequest or any skip-permissions mode. Background mode ignores settings.json until the herk-edit-kit folder is trusted in the terminal, so also ask the user, once, to open PowerShell, run `cd "<full path to herk-edit-kit>"` then `claude`, choose Yes on the trust question, and type /exit. Give them the exact path. Then test that ffmpeg, ffprobe, python and npx hyperframes run in background mode before saying Run all is ready.
 
@@ -32,7 +33,8 @@ Check each item; fix what fails yourself, then check again:
 - Tools: node -v (22+), git --version, python --version (3.10+), ffmpeg -version and ffprobe -version, faster-whisper importable in Python.
 - Editor: inside herk-edit-kit, npm test passes and npx hyperframes doctor has no errors.
 - Studio: ai-crew-studio\crew-data.js is valid JavaScript (window.CREW = {...}) and index.html opens.
-- Kit: herk-edit-kit\START-CREW.cmd exists; starting the server answers on http://127.0.0.1:4747/api/ping. Stop the test server afterwards.
+- Island page (after Step 2): ai-crew-studio\index.html is the island page: its <title> contains "Drop & Go". The old page is kept as index-classic.html. If index.html is still the old page, do the rename from step 3 now.
+- Kit: herk-edit-kit\START-CREW.cmd exists; starting the server answers on http://127.0.0.1:4747/api/ping, and its "studio" field is this ai-crew-studio folder. Opening http://127.0.0.1:4747/ shows the island page. Stop the test server afterwards.
 - Crew v2: herk-edit-kit\.claude\agents has 10 files, herk-edit-kit\.claude\skills has 10 skill folders, and niche, analytics, brand, ideas, scripts and shoots exist in ai-crew-studio.
 
 ## 6. When something fails
